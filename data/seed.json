@@ -1,0 +1,2665 @@
+{
+  "exercises": [
+    {
+      "id": 1,
+      "muscle": "chest",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Plant the feet, pin the shoulder blades back and down, and lower the bar to mid-chest with the elbows at about 45 degrees. Drive the floor away and press without bouncing off the chest.",
+      "locales": {
+        "en": "Barbell Bench Press",
+        "pt": "Supino Reto com Barra",
+        "es": "Press de Banca con Barra",
+        "fr": "Développé Couché à la Barre"
+      },
+      "aliases": [
+        "Bench Press",
+        "Flat Bench"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "alternatives": [
+        2,
+        3,
+        7
+      ]
+    },
+    {
+      "id": 2,
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Start with the dumbbells stacked over the shoulders, lower until the upper arms are level with the torso, then press back up in a shallow arc without clanging the bells together.",
+      "locales": {
+        "en": "Dumbbell Bench Press",
+        "pt": "Supino Reto com Halteres",
+        "es": "Press de Banca con Mancuernas",
+        "fr": "Développé Couché aux Haltères"
+      },
+      "aliases": [
+        "DB Bench"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "alternatives": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 3,
+      "muscle": "chest",
+      "equipment": "machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Set the handles at mid-chest height, keep the wrists stacked over the elbows, and stop the press just short of lockout so the chest keeps the tension.",
+      "locales": {
+        "en": "Machine Chest Press",
+        "pt": "Supino Máquina",
+        "es": "Press de Pecho en Máquina",
+        "fr": "Développé Poitrine à la Machine"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "alternatives": [
+        2,
+        5
+      ]
+    },
+    {
+      "id": 4,
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Set the bench around 30 degrees, keep the ribcage down, and lower the bells until the upper arms are just below torso level. Press up and slightly inward, never behind the head.",
+      "locales": {
+        "en": "Incline Dumbbell Press",
+        "pt": "Supino Inclinado com Halteres",
+        "es": "Press Inclinado con Mancuernas",
+        "fr": "Développé Incliné aux Haltères"
+      },
+      "aliases": [
+        "Incline Press"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "alternatives": [
+        1,
+        3
+      ]
+    },
+    {
+      "id": 5,
+      "muscle": "chest",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Stand tall with a slight forward lean, keep a soft elbow bend, and bring the hands together in front of the sternum. Let the arms open only to a comfortable stretch.",
+      "locales": {
+        "en": "Cable Chest Fly",
+        "pt": "Crucifixo no Cabo",
+        "es": "Aperturas en Polea",
+        "fr": "Écarté à la Poulie"
+      },
+      "aliases": [
+        "Cable Fly"
+      ],
+      "secondary_muscles": [
+        "shoulders"
+      ],
+      "alternatives": [
+        6,
+        3
+      ]
+    },
+    {
+      "id": 6,
+      "muscle": "chest",
+      "equipment": "dumbbell",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Lower the bells with the elbows fixed in a gentle bend, stop when the chest feels loaded, and hug them back together without turning it into a press.",
+      "locales": {
+        "en": "Dumbbell Fly",
+        "pt": "Crucifixo com Halteres",
+        "es": "Aperturas con Mancuernas",
+        "fr": "Écarté aux Haltères"
+      },
+      "aliases": [
+        "DB Fly"
+      ],
+      "secondary_muscles": [
+        "shoulders"
+      ],
+      "alternatives": [
+        5
+      ]
+    },
+    {
+      "id": 7,
+      "muscle": "chest",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep a straight line from head to heels, tuck the elbows to about 45 degrees, and touch the floor with the chest before pressing back up.",
+      "locales": {
+        "en": "Push-Up",
+        "pt": "Flexão de Braços",
+        "es": "Flexión de Brazos",
+        "fr": "Pompe"
+      },
+      "aliases": [
+        "Press-Up"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "triceps",
+        "abs"
+      ],
+      "alternatives": [
+        3,
+        8
+      ]
+    },
+    {
+      "id": 8,
+      "muscle": "chest",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Lean the torso forward slightly, lower until the upper arms are parallel to the floor, and stop if the front of the shoulder pinches.",
+      "locales": {
+        "en": "Chest Dip",
+        "pt": "Dip para Peito",
+        "es": "Fondos para Pecho",
+        "fr": "Dips Poitrine"
+      },
+      "aliases": [
+        "Dips"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "shoulders"
+      ],
+      "alternatives": [
+        7,
+        3
+      ]
+    },
+    {
+      "id": 9,
+      "muscle": "back",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Start from a dead hang with the shoulders active, pull the elbows down toward the ribs until the chin clears the bar, and lower under control without swinging.",
+      "locales": {
+        "en": "Pull-Up",
+        "pt": "Barra Fixa",
+        "es": "Dominadas",
+        "fr": "Tractions"
+      },
+      "aliases": [
+        "Pullup"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "abs"
+      ],
+      "alternatives": [
+        11,
+        10
+      ]
+    },
+    {
+      "id": 10,
+      "muscle": "back",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Use a shoulder-width underhand grip, keep the ribs down, and pull the chest toward the bar. Lower all the way without letting the shoulders shrug up.",
+      "locales": {
+        "en": "Chin-Up",
+        "pt": "Barra Fixa Supinada",
+        "es": "Dominadas Supinas",
+        "fr": "Tractions Supination"
+      },
+      "aliases": [
+        "Chinup"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "alternatives": [
+        9,
+        11
+      ]
+    },
+    {
+      "id": 11,
+      "muscle": "back",
+      "equipment": "cable",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Depress the shoulder blades before the arms move, pull the handles to the collarbone, and return slowly without letting the weight lift the shoulders.",
+      "locales": {
+        "en": "Neutral-Grip Lat Pulldown",
+        "pt": "Puxada Aberta Pegada Neutra",
+        "es": "Jalón al Pecho Agarre Neutro",
+        "fr": "Tirage Vertical Prise Neutre"
+      },
+      "aliases": [
+        "Lat Pulldown"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "alternatives": [
+        9,
+        14
+      ]
+    },
+    {
+      "id": 12,
+      "muscle": "back",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Hinge to about 45 degrees with a neutral spine, pull the bar toward the lower ribs, and keep the torso still while the elbows drive back.",
+      "locales": {
+        "en": "Barbell Bent-Over Row",
+        "pt": "Remada Curvada com Barra",
+        "es": "Remo con Barra",
+        "fr": "Rowing Barre"
+      },
+      "aliases": [
+        "Barbell Row"
+      ],
+      "secondary_muscles": [
+        "biceps",
+        "hamstrings"
+      ],
+      "alternatives": [
+        13,
+        14
+      ]
+    },
+    {
+      "id": 13,
+      "muscle": "back",
+      "equipment": "machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep the chest glued to the pad, pull the elbows past the torso, and pause for a beat without lifting the chest to help the weight.",
+      "locales": {
+        "en": "Chest-Supported Row",
+        "pt": "Remada com Apoio no Peito",
+        "es": "Remo con Apoyo en el Pecho",
+        "fr": "Rowing avec Appui Poitrine"
+      },
+      "aliases": [
+        "T-Bar Row"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "alternatives": [
+        12,
+        14
+      ]
+    },
+    {
+      "id": 14,
+      "muscle": "back",
+      "equipment": "cable",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Sit tall with a neutral spine, let the shoulder blades travel forward on the stretch, and pull the handle to the navel without leaning back.",
+      "locales": {
+        "en": "Seated Cable Row",
+        "pt": "Remada Sentada no Cabo",
+        "es": "Remo Sentado en Polea",
+        "fr": "Rowing Assis à la Poulie"
+      },
+      "aliases": [
+        "Cable Row"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "alternatives": [
+        13,
+        15
+      ]
+    },
+    {
+      "id": 15,
+      "muscle": "back",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Brace a hand on the bench, keep the hips square, and row the dumbbell to the hip in one line. Lower it until the lat is fully stretched.",
+      "locales": {
+        "en": "Single-Arm Dumbbell Row",
+        "pt": "Remada Unilateral com Halter",
+        "es": "Remo Unilateral con Mancuerna",
+        "fr": "Rowing Unilatéral aux Haltères"
+      },
+      "aliases": [
+        "One-Arm Row"
+      ],
+      "secondary_muscles": [
+        "biceps"
+      ],
+      "alternatives": [
+        14,
+        13
+      ]
+    },
+    {
+      "id": 16,
+      "muscle": "back",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Stand a step back from the stack, keep the elbows almost straight, and sweep the bar to the thighs with the lats, not the arms.",
+      "locales": {
+        "en": "Straight-Arm Pulldown",
+        "pt": "Puxada com Braços Estendidos",
+        "es": "Jalón con Brazos Rectos",
+        "fr": "Tirage Bras Tendus"
+      },
+      "aliases": [
+        "Straight Arm Pullover"
+      ],
+      "secondary_muscles": [
+        "abs",
+        "triceps"
+      ],
+      "alternatives": [
+        11
+      ]
+    },
+    {
+      "id": 17,
+      "muscle": "back",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Set the bar over the mid-foot, brace hard, and push the floor away while the bar drags close to the shins. Lock out with the hips, never by leaning back.",
+      "locales": {
+        "en": "Conventional Deadlift",
+        "pt": "Peso Morto Convencional",
+        "es": "Peso Muerto Convencional",
+        "fr": "Soulevé de Terre Conventionnel"
+      },
+      "aliases": [
+        "Deadlift"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "glutes",
+        "abs"
+      ],
+      "alternatives": [
+        47,
+        59
+      ]
+    },
+    {
+      "id": 18,
+      "muscle": "back",
+      "equipment": "barbell",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Hold the bar at arm's length, lift the shoulders straight toward the ears, and pause at the top without rolling them or bending the elbows.",
+      "locales": {
+        "en": "Barbell Shrug",
+        "pt": "Encolhimento com Barra",
+        "es": "Encogimiento con Barra",
+        "fr": "Haussement d'Épaules à la Barre"
+      },
+      "aliases": [
+        "Shrug"
+      ],
+      "secondary_muscles": [
+        "shoulders"
+      ],
+      "alternatives": [
+        25
+      ]
+    },
+    {
+      "id": 19,
+      "muscle": "shoulders",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Squeeze the glutes and brace the trunk, press the bar in a straight line past the forehead, and finish with the biceps beside the ears.",
+      "locales": {
+        "en": "Overhead Barbell Press",
+        "pt": "Desenvolvimento com Barra",
+        "es": "Press Militar con Barra",
+        "fr": "Développé Militaire"
+      },
+      "aliases": [
+        "Military Press",
+        "OHP"
+      ],
+      "secondary_muscles": [
+        "triceps",
+        "abs"
+      ],
+      "alternatives": [
+        20,
+        21
+      ]
+    },
+    {
+      "id": 20,
+      "muscle": "shoulders",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Keep the back against the pad, start with the bells at ear height, and press until the arms are long without shrugging the shoulders up.",
+      "locales": {
+        "en": "Seated Dumbbell Shoulder Press",
+        "pt": "Desenvolvimento Sentado com Halteres",
+        "es": "Press de Hombros con Mancuernas",
+        "fr": "Développé Épaules aux Haltères"
+      },
+      "aliases": [
+        "DB Shoulder Press"
+      ],
+      "secondary_muscles": [
+        "triceps"
+      ],
+      "alternatives": [
+        19,
+        21
+      ]
+    },
+    {
+      "id": 21,
+      "muscle": "shoulders",
+      "equipment": "machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Line the handles up with the ears, keep the ribs stacked over the hips, and stop just before lockout so the delts stay loaded.",
+      "locales": {
+        "en": "Machine Shoulder Press",
+        "pt": "Desenvolvimento Máquina",
+        "es": "Press de Hombros en Máquina",
+        "fr": "Développé Épaules à la Machine"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "triceps"
+      ],
+      "alternatives": [
+        20,
+        22
+      ]
+    },
+    {
+      "id": 22,
+      "muscle": "shoulders",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Stand side-on to the stack, lead with the elbow, and raise the arm to shoulder height without shrugging or swinging the torso.",
+      "locales": {
+        "en": "Cable Lateral Raise",
+        "pt": "Elevação Lateral no Cabo",
+        "es": "Elevación Lateral en Polea",
+        "fr": "Élévation Latérale à la Poulie"
+      },
+      "aliases": [
+        "Single-Arm Cable Lateral"
+      ],
+      "secondary_muscles": [
+        "back"
+      ],
+      "alternatives": [
+        23
+      ]
+    },
+    {
+      "id": 23,
+      "muscle": "shoulders",
+      "equipment": "dumbbell",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Lean forward a few degrees, keep a small bend in the elbows, and lift the bells out to the sides until the arms are level with the floor.",
+      "locales": {
+        "en": "Dumbbell Lateral Raise",
+        "pt": "Elevação Lateral com Halteres",
+        "es": "Elevación Lateral con Mancuernas",
+        "fr": "Élévation Latérale aux Haltères"
+      },
+      "aliases": [
+        "Side Raise"
+      ],
+      "secondary_muscles": [
+        "back"
+      ],
+      "alternatives": [
+        22
+      ]
+    },
+    {
+      "id": 24,
+      "muscle": "shoulders",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Face the pad with the chest supported, keep the elbows at shoulder height, and sweep the handles back in a wide arc without pinching the shoulder blades.",
+      "locales": {
+        "en": "Reverse Pec Deck",
+        "pt": "Peck Deck Invertido",
+        "es": "Pec Deck Invertido",
+        "fr": "Pec Deck Inversé"
+      },
+      "aliases": [
+        "Rear Delt Fly"
+      ],
+      "secondary_muscles": [
+        "back"
+      ],
+      "alternatives": [
+        25
+      ]
+    },
+    {
+      "id": 25,
+      "muscle": "shoulders",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Pull the rope toward the eyebrows with the elbows high, finishing with the thumbs pointing back. Keep the ribs down and the neck relaxed.",
+      "locales": {
+        "en": "Cable Face Pull",
+        "pt": "Face Pull no Cabo",
+        "es": "Face Pull en Polea",
+        "fr": "Face Pull à la Poulie"
+      },
+      "aliases": [
+        "Facepull"
+      ],
+      "secondary_muscles": [
+        "back"
+      ],
+      "alternatives": [
+        24,
+        26
+      ]
+    },
+    {
+      "id": 26,
+      "muscle": "shoulders",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Face away from the stack, keep a soft elbow, and raise the handle to eye level with the front delt while the torso stays still.",
+      "locales": {
+        "en": "Cable Front Raise",
+        "pt": "Elevação Frontal no Cabo",
+        "es": "Elevación Frontal en Polea",
+        "fr": "Élévation Frontale à la Poulie"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "chest"
+      ],
+      "alternatives": [
+        22
+      ]
+    },
+    {
+      "id": 27,
+      "muscle": "biceps",
+      "equipment": "barbell",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Keep the elbows pinned at the ribs, curl until the forearms are just past vertical, and lower slowly without leaning back.",
+      "locales": {
+        "en": "Barbell Curl",
+        "pt": "Rosca Direta com Barra",
+        "es": "Curl con Barra",
+        "fr": "Curl à la Barre"
+      },
+      "aliases": [
+        "Standing Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        30,
+        29
+      ]
+    },
+    {
+      "id": 28,
+      "muscle": "biceps",
+      "equipment": "dumbbell",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Sit back on an incline bench so the arms hang behind the body, curl with the upper arms still, and let the biceps stretch fully at the bottom.",
+      "locales": {
+        "en": "Incline Dumbbell Curl",
+        "pt": "Rosca Inclinada com Halteres",
+        "es": "Curl Inclinado con Mancuernas",
+        "fr": "Curl Incliné aux Haltères"
+      },
+      "aliases": [
+        "Incline Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        29,
+        31
+      ]
+    },
+    {
+      "id": 29,
+      "muscle": "biceps",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Rest the upper arms on the pad, curl until the forearms are vertical, and stop the lowering before the elbows snap straight.",
+      "locales": {
+        "en": "Cable Preacher Curl",
+        "pt": "Rosca Scott no Cabo",
+        "es": "Curl Scott en Polea",
+        "fr": "Curl Prédicateur à la Poulie"
+      },
+      "aliases": [
+        "Preacher Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        28
+      ]
+    },
+    {
+      "id": 30,
+      "muscle": "biceps",
+      "equipment": "dumbbell",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Keep the palms facing each other the whole way, curl without rotating the wrists, and lower until the arms are straight.",
+      "locales": {
+        "en": "Hammer Curl",
+        "pt": "Rosca Martelo",
+        "es": "Curl Martillo",
+        "fr": "Curl Marteau"
+      },
+      "aliases": [
+        "Neutral Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        27,
+        29
+      ]
+    },
+    {
+      "id": 31,
+      "muscle": "biceps",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Face away from the stack so the arm is behind the torso, curl with the elbow fixed, and let the cable pull the biceps into a long stretch at the bottom.",
+      "locales": {
+        "en": "Cable Bayesian Curl",
+        "pt": "Rosca Bayesiana no Cabo",
+        "es": "Curl Bayesiano en Polea",
+        "fr": "Curl Bayésien à la Poulie"
+      },
+      "aliases": [
+        "Behind-the-Body Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        28
+      ]
+    },
+    {
+      "id": 32,
+      "muscle": "triceps",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Keep the elbows glued to the sides, push the handle down until the arms are straight, and let it rise only to elbow height.",
+      "locales": {
+        "en": "Cable Triceps Pushdown",
+        "pt": "Tríceps na Polia",
+        "es": "Extensión de Tríceps en Polea",
+        "fr": "Extension Triceps à la Poulie"
+      },
+      "aliases": [
+        "Pushdown",
+        "Rope Pushdown"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        33,
+        34
+      ]
+    },
+    {
+      "id": 33,
+      "muscle": "triceps",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Face away from the stack with the elbows high, extend the arms forward without flaring, and keep the ribs down.",
+      "locales": {
+        "en": "Overhead Cable Triceps Extension",
+        "pt": "Tríceps Francês no Cabo",
+        "es": "Extensión de Tríceps sobre la Cabeza",
+        "fr": "Extension Triceps au-dessus de la Tête"
+      },
+      "aliases": [
+        "Overhead Extension"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        32
+      ]
+    },
+    {
+      "id": 34,
+      "muscle": "triceps",
+      "equipment": "barbell",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Lie with the upper arms angled back slightly, lower the bar beside the head by bending only the elbows, and stop if the elbows feel pinched.",
+      "locales": {
+        "en": "EZ-Bar Skull Crusher",
+        "pt": "Tríceps Testa com Barra W",
+        "es": "Extensión de Tríceps Acostado",
+        "fr": "Barre au Front"
+      },
+      "aliases": [
+        "Lying Triceps Extension"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        33,
+        32
+      ]
+    },
+    {
+      "id": 35,
+      "muscle": "triceps",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Use a grip just inside shoulder width, keep the elbows tucked, and lower the bar to the lower chest before pressing back over the shoulder joint.",
+      "locales": {
+        "en": "Close-Grip Bench Press",
+        "pt": "Supino Fechado",
+        "es": "Press de Banca Agarre Cerrado",
+        "fr": "Développé Couché Prise Serrée"
+      },
+      "aliases": [
+        "CGBP"
+      ],
+      "secondary_muscles": [
+        "chest",
+        "shoulders"
+      ],
+      "alternatives": [
+        32,
+        36
+      ]
+    },
+    {
+      "id": 36,
+      "muscle": "triceps",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Keep the hips close to the bench, lower only until the upper arms are parallel to the floor, and press through the palms without shrugging.",
+      "locales": {
+        "en": "Bench Dip",
+        "pt": "Dip no Banco",
+        "es": "Fondos en Banco",
+        "fr": "Dips sur Banc"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "chest",
+        "shoulders"
+      ],
+      "alternatives": [
+        35
+      ]
+    },
+    {
+      "id": 37,
+      "muscle": "triceps",
+      "equipment": "dumbbell",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Hinge forward, pin the upper arm beside the torso, and straighten the elbow until the arm is long. Pause, then lower under control.",
+      "locales": {
+        "en": "Dumbbell Kickback",
+        "pt": "Tríceps Coice com Halter",
+        "es": "Patada de Tríceps con Mancuerna",
+        "fr": "Kickback aux Haltères"
+      },
+      "aliases": [
+        "Triceps Kickback"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        32
+      ]
+    },
+    {
+      "id": 38,
+      "muscle": "quads",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Brace the trunk, sit the hips between the heels, and keep the knees tracking over the toes. Stand up smoothly without letting the hips shoot up first.",
+      "locales": {
+        "en": "Barbell Back Squat",
+        "pt": "Agachamento Livre",
+        "es": "Sentadilla con Barra",
+        "fr": "Squat Barre"
+      },
+      "aliases": [
+        "Back Squat"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "hamstrings",
+        "abs"
+      ],
+      "alternatives": [
+        39,
+        40
+      ]
+    },
+    {
+      "id": 39,
+      "muscle": "quads",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Keep the elbows high and the chest tall, descend with the bar over the mid-foot, and drive up without letting the elbows drop.",
+      "locales": {
+        "en": "Front Squat",
+        "pt": "Agachamento Frontal",
+        "es": "Sentadilla Frontal",
+        "fr": "Squat Frontal"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "glutes",
+        "abs"
+      ],
+      "alternatives": [
+        38,
+        40
+      ]
+    },
+    {
+      "id": 40,
+      "muscle": "quads",
+      "equipment": "machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep the whole back on the pad, descend until the thighs are at least parallel, and push through the mid-foot without locking the knees at the top.",
+      "locales": {
+        "en": "Hack Squat",
+        "pt": "Hack Squat",
+        "es": "Hack Squat",
+        "fr": "Hack Squat"
+      },
+      "aliases": [
+        "Machine Hack Squat"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "alternatives": [
+        41,
+        38
+      ]
+    },
+    {
+      "id": 41,
+      "muscle": "quads",
+      "equipment": "machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep the lower back flat against the pad, lower until the knees reach a comfortable depth, and stop the press just short of locking out.",
+      "locales": {
+        "en": "45-Degree Leg Press",
+        "pt": "Leg Press 45 Graus",
+        "es": "Prensa de Piernas 45",
+        "fr": "Presse à Cuisses 45"
+      },
+      "aliases": [
+        "Leg Press"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "alternatives": [
+        40,
+        42
+      ]
+    },
+    {
+      "id": 42,
+      "muscle": "quads",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Line the knee up with the machine pivot, extend until the legs are almost straight, and lower slowly without letting the stack rest between reps.",
+      "locales": {
+        "en": "Leg Extension",
+        "pt": "Cadeira Extensora",
+        "es": "Extensión de Cuádriceps",
+        "fr": "Leg Extension"
+      },
+      "aliases": [
+        "Quad Extension"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        41
+      ]
+    },
+    {
+      "id": 43,
+      "muscle": "quads",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Take a long step, lower the back knee toward the floor with the torso upright, and push through the front heel into the next step.",
+      "locales": {
+        "en": "Dumbbell Walking Lunge",
+        "pt": "Afundo Caminhando com Halteres",
+        "es": "Zancada Caminando con Mancuernas",
+        "fr": "Fente Marchée aux Haltères"
+      },
+      "aliases": [
+        "Walking Lunge"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "alternatives": [
+        44,
+        45
+      ]
+    },
+    {
+      "id": 44,
+      "muscle": "quads",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Rest the rear foot on a bench and keep most of the weight on the front leg. Descend straight down and drive up without pushing off the back foot.",
+      "locales": {
+        "en": "Bulgarian Split Squat",
+        "pt": "Agachamento Búlgaro",
+        "es": "Sentadilla Búlgara",
+        "fr": "Squat Bulgare"
+      },
+      "aliases": [
+        "Rear-Foot Elevated Split Squat"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "alternatives": [
+        43,
+        45
+      ]
+    },
+    {
+      "id": 45,
+      "muscle": "quads",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Place the whole foot on a knee-height box, stand up through the top leg without swinging the free leg, and lower slowly to the floor.",
+      "locales": {
+        "en": "Dumbbell Step-Up",
+        "pt": "Step-Up com Halteres",
+        "es": "Subida al Cajón con Mancuernas",
+        "fr": "Montée sur Banc aux Haltères"
+      },
+      "aliases": [
+        "Step-Up"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "alternatives": [
+        43,
+        44
+      ]
+    },
+    {
+      "id": 46,
+      "muscle": "quads",
+      "equipment": "smith-machine",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Set the bar just below the shoulders, keep the feet slightly forward, and sit down until the thighs are parallel before driving back up.",
+      "locales": {
+        "en": "Smith Machine Squat",
+        "pt": "Agachamento no Smith",
+        "es": "Sentadilla en Multipower",
+        "fr": "Squat à la Smith Machine"
+      },
+      "aliases": [
+        "Smith Squat"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "alternatives": [
+        40,
+        41
+      ]
+    },
+    {
+      "id": 47,
+      "muscle": "hamstrings",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Push the hips straight back with a neutral spine, let the bar slide along the thighs, and stop at the first strong hamstring stretch. Stand up by driving the hips forward.",
+      "locales": {
+        "en": "Barbell Romanian Deadlift",
+        "pt": "Stiff com Barra",
+        "es": "Peso Muerto Rumano con Barra",
+        "fr": "Soulevé de Terre Roumain"
+      },
+      "aliases": [
+        "RDL",
+        "Romanian Deadlift"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "back"
+      ],
+      "alternatives": [
+        48,
+        49
+      ]
+    },
+    {
+      "id": 48,
+      "muscle": "hamstrings",
+      "equipment": "dumbbell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Keep the dumbbells close to the legs, hinge with the knees softly bent, and reverse the movement as soon as the hamstrings reach their limit.",
+      "locales": {
+        "en": "Dumbbell Romanian Deadlift",
+        "pt": "Stiff com Halteres",
+        "es": "Peso Muerto Rumano con Mancuernas",
+        "fr": "Soulevé de Terre Roumain aux Haltères"
+      },
+      "aliases": [
+        "DB RDL"
+      ],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "alternatives": [
+        47,
+        50
+      ]
+    },
+    {
+      "id": 49,
+      "muscle": "hamstrings",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Clamp the thigh pad down, curl the heels under the seat, and lower under control without letting the hips lift.",
+      "locales": {
+        "en": "Seated Leg Curl",
+        "pt": "Cadeira Flexora",
+        "es": "Curl Femoral Sentado",
+        "fr": "Leg Curl Assis"
+      },
+      "aliases": [
+        "Leg Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        50
+      ]
+    },
+    {
+      "id": 50,
+      "muscle": "hamstrings",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep the hips pressed into the bench, curl the heels toward the glutes, and stop the return while the hamstrings are still loaded.",
+      "locales": {
+        "en": "Lying Leg Curl",
+        "pt": "Mesa Flexora",
+        "es": "Curl Femoral Tumbado",
+        "fr": "Leg Curl Allongé"
+      },
+      "aliases": [
+        "Prone Leg Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        49
+      ]
+    },
+    {
+      "id": 51,
+      "muscle": "hamstrings",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Anchor the ankles, keep the hips extended, and lower the torso as slowly as possible before catching yourself with the hands.",
+      "locales": {
+        "en": "Nordic Hamstring Curl",
+        "pt": "Flexão Nórdica",
+        "es": "Curl Nórdico",
+        "fr": "Curl Nordique"
+      },
+      "aliases": [
+        "Nordic Curl"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        49
+      ]
+    },
+    {
+      "id": 52,
+      "muscle": "hamstrings",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Place the bar on the upper back, hinge with the knees slightly bent, and stop when the torso is near parallel. Keep the spine neutral the whole way.",
+      "locales": {
+        "en": "Barbell Good Morning",
+        "pt": "Good Morning com Barra",
+        "es": "Buenos Días con Barra",
+        "fr": "Good Morning à la Barre"
+      },
+      "aliases": [
+        "Good Morning"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "back"
+      ],
+      "alternatives": [
+        47
+      ]
+    },
+    {
+      "id": 53,
+      "muscle": "hamstrings",
+      "equipment": "kettlebell",
+      "mechanic": "compound",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Hike the bell back between the legs, snap the hips forward to float it to chest height, and let it return without turning the swing into a squat.",
+      "locales": {
+        "en": "Kettlebell Swing",
+        "pt": "Swing com Kettlebell",
+        "es": "Swing con Pesa Rusa",
+        "fr": "Swing à la Kettlebell"
+      },
+      "aliases": [
+        "KB Swing"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "quads",
+        "abs"
+      ],
+      "alternatives": [
+        47,
+        54
+      ]
+    },
+    {
+      "id": 54,
+      "muscle": "hamstrings",
+      "equipment": "cable",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Face away from the stack with the rope between the legs, hinge until the hamstrings load, and stand by squeezing the glutes forward.",
+      "locales": {
+        "en": "Cable Pull-Through",
+        "pt": "Pull-Through no Cabo",
+        "es": "Pull-Through en Polea",
+        "fr": "Pull-Through à la Poulie"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "glutes"
+      ],
+      "alternatives": [
+        53,
+        47
+      ]
+    },
+    {
+      "id": 55,
+      "muscle": "glutes",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Rest the shoulder blades on the bench, tuck the chin, and drive the hips up until the torso is level. Squeeze the glutes at the top instead of arching the lower back.",
+      "locales": {
+        "en": "Barbell Hip Thrust",
+        "pt": "Elevação Pélvica com Barra",
+        "es": "Empuje de Cadera con Barra",
+        "fr": "Hip Thrust à la Barre"
+      },
+      "aliases": [
+        "Hip Thrust"
+      ],
+      "secondary_muscles": [
+        "hamstrings",
+        "abs"
+      ],
+      "alternatives": [
+        56,
+        57
+      ]
+    },
+    {
+      "id": 56,
+      "muscle": "glutes",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Press the lower back gently into the floor, push the heels down, and lift the hips until the body forms one line. Pause, then lower slowly.",
+      "locales": {
+        "en": "Glute Bridge",
+        "pt": "Ponte de Glúteos",
+        "es": "Puente de Glúteos",
+        "fr": "Pont Fessier"
+      },
+      "aliases": [
+        "Bridge"
+      ],
+      "secondary_muscles": [
+        "hamstrings"
+      ],
+      "alternatives": [
+        55
+      ]
+    },
+    {
+      "id": 57,
+      "muscle": "glutes",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Stand tall with a slight forward lean, extend the working leg back without arching the lower back, and squeeze the glute before returning.",
+      "locales": {
+        "en": "Cable Glute Kickback",
+        "pt": "Coice de Glúteo no Cabo",
+        "es": "Patada de Glúteo en Polea",
+        "fr": "Kickback Fessier à la Poulie"
+      },
+      "aliases": [
+        "Glute Kickback"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        58
+      ]
+    },
+    {
+      "id": 58,
+      "muscle": "glutes",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Sit tall with the pads on the outer thighs, push the knees apart against the resistance, and return slowly without letting the plates slam.",
+      "locales": {
+        "en": "Hip Abduction Machine",
+        "pt": "Cadeira Abdutora",
+        "es": "Máquina de Abducción",
+        "fr": "Machine d'Abduction"
+      },
+      "aliases": [
+        "Abductor Machine"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        57
+      ]
+    },
+    {
+      "id": 59,
+      "muscle": "glutes",
+      "equipment": "barbell",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 3,
+      "form_cue": "Take a wide stance with the toes out, push the knees over the toes, and break the bar off the floor by driving the feet apart and the hips forward.",
+      "locales": {
+        "en": "Sumo Deadlift",
+        "pt": "Peso Morto Sumo",
+        "es": "Peso Muerto Sumo",
+        "fr": "Soulevé de Terre Sumo"
+      },
+      "aliases": [],
+      "secondary_muscles": [
+        "quads",
+        "back",
+        "hamstrings"
+      ],
+      "alternatives": [
+        17
+      ]
+    },
+    {
+      "id": 60,
+      "muscle": "calves",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Let the heels drop into a full stretch, pause for a beat, and rise onto the toes without bouncing. Hold the top contraction for a second.",
+      "locales": {
+        "en": "Standing Calf Raise",
+        "pt": "Gémeos em Pé",
+        "es": "Elevación de Gemelos de Pie",
+        "fr": "Mollets Debout"
+      },
+      "aliases": [
+        "Calf Raise"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        61,
+        62
+      ]
+    },
+    {
+      "id": 61,
+      "muscle": "calves",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Keep the knees under the pad, lower the heels until the ankles are fully stretched, and press up slowly with the balls of the feet.",
+      "locales": {
+        "en": "Seated Calf Raise",
+        "pt": "Gémeos Sentado",
+        "es": "Elevación de Gemelos Sentado",
+        "fr": "Mollets Assis"
+      },
+      "aliases": [
+        "Soleus Raise"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        60
+      ]
+    },
+    {
+      "id": 62,
+      "muscle": "calves",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Balance on the ball of one foot, lower the heel below the step for a full stretch, and rise until the ankle is fully extended.",
+      "locales": {
+        "en": "Single-Leg Calf Raise",
+        "pt": "Gémeos Unilateral",
+        "es": "Elevación de Gemelos a Una Pierna",
+        "fr": "Mollet Unilatéral"
+      },
+      "aliases": [
+        "One-Leg Calf Raise"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        60
+      ]
+    },
+    {
+      "id": 63,
+      "muscle": "calves",
+      "equipment": "machine",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Hinge forward at the hips to lengthen the calves, keep the knees nearly straight, and press up through the toes with a full squeeze.",
+      "locales": {
+        "en": "Donkey Calf Raise",
+        "pt": "Gémeos Burro",
+        "es": "Elevación de Gemelos Donkey",
+        "fr": "Mollets Donkey"
+      },
+      "aliases": [
+        "Bent-Over Calf Raise"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        61
+      ]
+    },
+    {
+      "id": 64,
+      "muscle": "abs",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 2,
+      "form_cue": "Hang with the shoulders active, curl the pelvis up to lift the knees toward the chest, and lower without swinging the legs.",
+      "locales": {
+        "en": "Hanging Knee Raise",
+        "pt": "Elevação de Joelhos Suspenso",
+        "es": "Elevación de Rodillas Colgado",
+        "fr": "Relevé de Genoux Suspendu"
+      },
+      "aliases": [
+        "Knee Raise"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        65,
+        70
+      ]
+    },
+    {
+      "id": 65,
+      "muscle": "abs",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Kneel below the stack, keep the hips still, and curl the spine by pulling the elbows toward the thighs. Return only until the abs are stretched.",
+      "locales": {
+        "en": "Kneeling Cable Crunch",
+        "pt": "Abdominal no Cabo",
+        "es": "Crunch en Polea",
+        "fr": "Crunch à la Poulie"
+      },
+      "aliases": [
+        "Cable Crunch"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        64,
+        66
+      ]
+    },
+    {
+      "id": 66,
+      "muscle": "abs",
+      "equipment": "bodyweight",
+      "mechanic": "compound",
+      "can_unilateral": false,
+      "joint_tier": 2,
+      "form_cue": "Start on the knees with a tucked pelvis, roll out only as far as the lower back can stay flat, and pull back with the abs rather than the arms.",
+      "locales": {
+        "en": "Ab Wheel Rollout",
+        "pt": "Roda Abdominal",
+        "es": "Rueda Abdominal",
+        "fr": "Roue Abdominale"
+      },
+      "aliases": [
+        "Ab Rollout"
+      ],
+      "secondary_muscles": [
+        "shoulders",
+        "glutes"
+      ],
+      "alternatives": [
+        65,
+        67
+      ]
+    },
+    {
+      "id": 67,
+      "muscle": "abs",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Stack the elbows under the shoulders, tuck the pelvis so the lower back is flat, and squeeze the glutes. Stop when the hips start to sag.",
+      "locales": {
+        "en": "Plank",
+        "pt": "Prancha",
+        "es": "Plancha",
+        "fr": "Gainage"
+      },
+      "aliases": [
+        "Front Plank"
+      ],
+      "secondary_muscles": [
+        "glutes",
+        "shoulders"
+      ],
+      "alternatives": [
+        66,
+        69
+      ]
+    },
+    {
+      "id": 68,
+      "muscle": "abs",
+      "equipment": "cable",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Stand side-on to the stack with the chest tall, press the handle straight out from the sternum, and resist the rotation instead of fighting it with the arms.",
+      "locales": {
+        "en": "Cable Pallof Press",
+        "pt": "Pallof Press no Cabo",
+        "es": "Pallof Press en Polea",
+        "fr": "Pallof Press à la Poulie"
+      },
+      "aliases": [
+        "Pallof Press"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        67,
+        69
+      ]
+    },
+    {
+      "id": 69,
+      "muscle": "abs",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": true,
+      "joint_tier": 1,
+      "form_cue": "Press the lower back into the floor, lower one arm and the opposite leg slowly, and stop before the ribs flare or the back lifts.",
+      "locales": {
+        "en": "Dead Bug",
+        "pt": "Dead Bug",
+        "es": "Dead Bug",
+        "fr": "Dead Bug"
+      },
+      "aliases": [
+        "Deadbug"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        67,
+        68
+      ]
+    },
+    {
+      "id": 70,
+      "muscle": "abs",
+      "equipment": "bodyweight",
+      "mechanic": "isolation",
+      "can_unilateral": false,
+      "joint_tier": 1,
+      "form_cue": "Curl the pelvis toward the ribs instead of swinging the legs, lift until the lower back leaves the floor, and lower one vertebra at a time.",
+      "locales": {
+        "en": "Reverse Crunch",
+        "pt": "Abdominal Reverso",
+        "es": "Crunch Inverso",
+        "fr": "Crunch Inversé"
+      },
+      "aliases": [
+        "Leg Raise Crunch"
+      ],
+      "secondary_muscles": [],
+      "alternatives": [
+        64
+      ]
+    }
+  ],
+  "programs": [
+    {
+      "id": 1,
+      "locales": {
+        "en": {
+          "name": "Upper / Lower 4×",
+          "description": "Two upper and two lower sessions a week, built around cables and machines for joints that prefer them."
+        },
+        "pt": {
+          "name": "Superior / Inferior 4×",
+          "description": "Duas séssões de membros superiores e duas de membros inferiores por semana, assentes em cabos e máquinas para articulações exigentes."
+        },
+        "es": {
+          "name": "Superior / Inferior 4×",
+          "description": "Dos sesiones de tren superior y dos de tren inferior por semana, basadas en poleas y máquinas para articulaciones delicadas."
+        },
+        "fr": {
+          "name": "Haut / Bas 4×",
+          "description": "Deux séances haut et deux séances bas par semaine, construites autour des poulies et des machines."
+        }
+      },
+      "days": [
+        {
+          "day_index": 1,
+          "locales": {
+            "en": {
+              "name": "Upper Body A",
+              "description": "Horizontal press & row focus with joint-friendly cables & machines."
+            },
+            "pt": {
+              "name": "Superior A",
+              "description": "Foco em empurra e remada horizontais com cabos e máquinas amigos das articulações."
+            },
+            "es": {
+              "name": "Superior A",
+              "description": "Enfoque en empuje y remo horizontales con poleas y máquinas respetuosas con las articulaciones."
+            },
+            "fr": {
+              "name": "Haut A",
+              "description": "Poussée et tirage horizontaux, avec des poulies et machines respectueuses des articulations."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 3,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 13,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 22,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 11,
+              "target_sets": 2,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 32,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 28,
+              "target_sets": 2,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 6
+            }
+          ]
+        },
+        {
+          "day_index": 2,
+          "locales": {
+            "en": {
+              "name": "Lower Body A",
+              "description": "Quad machine compound & knee-sparing hamstring curl priority."
+            },
+            "pt": {
+              "name": "Inferior A",
+              "description": "Composto de máquina para quadriceps e prioridade a curl femoral que poupa os joelhos."
+            },
+            "es": {
+              "name": "Inferior A",
+              "description": "Compuesto de máquina para cuádriceps y prioridad a curl femoral que cuida las rodillas."
+            },
+            "fr": {
+              "name": "Bas A",
+              "description": "Mouvement composé à la machine pour les quadriceps et curl ischio-jambiers respectueux du genou."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 49,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 40,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 60,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 64,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 5
+            }
+          ]
+        },
+        {
+          "day_index": 3,
+          "locales": {
+            "en": {
+              "name": "Upper Body B",
+              "description": "Incline pressing, vertical pulldown and shoulder machine work."
+            },
+            "pt": {
+              "name": "Superior B",
+              "description": "Supino inclinado, puxada vertical e trabalho de ombro na máquina."
+            },
+            "es": {
+              "name": "Superior B",
+              "description": "Press inclinado, jalón vertical y trabajo de hombro en máquina."
+            },
+            "fr": {
+              "name": "Haut B",
+              "description": "Développé incliné, tirage vertical et travail d'épaules à la machine."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 4,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 14,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 21,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 3,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 29,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 33,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 6
+            }
+          ]
+        },
+        {
+          "day_index": 4,
+          "locales": {
+            "en": {
+              "name": "Lower Body B",
+              "description": "Hinge and quad extension with posterior chain emphasis."
+            },
+            "pt": {
+              "name": "Inferior B",
+              "description": "Dobradiça de quadril e extensão com ênfase na cadeia posterior."
+            },
+            "es": {
+              "name": "Inferior B",
+              "description": "Bisagra de cadera y extensión con énfasis en la cadena posterior."
+            },
+            "fr": {
+              "name": "Bas B",
+              "description": "Bascule de hanche et extension, avec un accent sur la chaîne postérieure."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 48,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 50,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 42,
+              "target_sets": 2,
+              "target_reps_min": 12,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 61,
+              "target_sets": 3,
+              "target_reps_min": 12,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 65,
+              "target_sets": 2,
+              "target_reps_min": 12,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "locales": {
+        "en": {
+          "name": "Full Body 3×",
+          "description": "Three alternating full-body sessions with a squat, a press and a pull every time."
+        },
+        "pt": {
+          "name": "Corpo Inteiro 3×",
+          "description": "Três sessões alternadas de corpo inteiro com um agachamento, um empurra e um puxa em cada treino."
+        },
+        "es": {
+          "name": "Cuerpo Completo 3×",
+          "description": "Tres sesiones alternas de cuerpo completo con una sentadilla, un empuje y un tirón en cada entrenamiento."
+        },
+        "fr": {
+          "name": "Corps Entier 3×",
+          "description": "Trois séances alternées de corps entier avec une flexion, une poussée et un tirage à chaque fois."
+        }
+      },
+      "days": [
+        {
+          "day_index": 1,
+          "locales": {
+            "en": {
+              "name": "Full Body A",
+              "description": "Balanced whole-body stimulus with primary machine & cable builders."
+            },
+            "pt": {
+              "name": "Corpo Inteiro A",
+              "description": "Estímulo equilibrado de corpo inteiro com os principais exercícios de máquina e cabo."
+            },
+            "es": {
+              "name": "Cuerpo Completo A",
+              "description": "Estímulo equilibrado de cuerpo completo con los principales ejercicios de máquina y polea."
+            },
+            "fr": {
+              "name": "Corps Entier A",
+              "description": "Stimulus équilibré du corps entier avec les principaux mouvements à la machine et à la poulie."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 3,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 13,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 40,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 49,
+              "target_sets": 2,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 22,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 5
+            }
+          ]
+        },
+        {
+          "day_index": 2,
+          "locales": {
+            "en": {
+              "name": "Full Body B",
+              "description": "Incline chest, vertical pulling and posterior chain hinge focus."
+            },
+            "pt": {
+              "name": "Corpo Inteiro B",
+              "description": "Peito inclinado, puxada vertical e foco na dobradiça da cadeia posterior."
+            },
+            "es": {
+              "name": "Cuerpo Completo B",
+              "description": "Pecho inclinado, tirón vertical y enfoque en la bisagra de la cadena posterior."
+            },
+            "fr": {
+              "name": "Corps Entier B",
+              "description": "Pectoraux inclinés, tirage vertical et accent sur la bascule de la chaîne postérieure."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 4,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 11,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 48,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 32,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            }
+          ]
+        },
+        {
+          "day_index": 3,
+          "locales": {
+            "en": {
+              "name": "Full Body C",
+              "description": "Shoulder press, cable rowing and leg specialization."
+            },
+            "pt": {
+              "name": "Corpo Inteiro C",
+              "description": "Desenvolvimento de ombros, remada no cabo e especialização de pernas."
+            },
+            "es": {
+              "name": "Cuerpo Completo C",
+              "description": "Press de hombros, remo en polea y especialización de piernas."
+            },
+            "fr": {
+              "name": "Corps Entier C",
+              "description": "Développé épaules, tirage à la poulie et spécialisation des jambes."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 21,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 14,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 50,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 28,
+              "target_sets": 2,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "locales": {
+        "en": {
+          "name": "Legs / Push / Pull / Lower / Upper 5×",
+          "description": "Five days rotating through a leg session, push, pull, a second lower day and an upper-body day."
+        },
+        "pt": {
+          "name": "Pernas / Empurra / Puxa / Inferior / Superior 5×",
+          "description": "Cinco dias em rotação: pernas, empurra, puxa, um segundo dia inferior e um dia superior."
+        },
+        "es": {
+          "name": "Piernas / Empuje / Tirón / Inferior / Superior 5×",
+          "description": "Cinco días en rotación: piernas, empuje, tirón, un segundo día inferior y un día superior."
+        },
+        "fr": {
+          "name": "Jambes / Poussée / Tirage / Bas / Haut 5×",
+          "description": "Cinq jours en rotation : jambes, poussée, tirage, un second jour bas et un jour haut."
+        }
+      },
+      "days": [
+        {
+          "day_index": 1,
+          "locales": {
+            "en": {
+              "name": "Legs",
+              "description": "Quad-dominant leg session with hamstring work and calves."
+            },
+            "pt": {
+              "name": "Pernas",
+              "description": "Sessão de pernas dominante de quadriceps, com posteriores e gémeos."
+            },
+            "es": {
+              "name": "Piernas",
+              "description": "Sesión de piernas dominante de cuádriceps, con isquiotibiales y gemelos."
+            },
+            "fr": {
+              "name": "Jambes",
+              "description": "Séance jambes dominante quadriceps, avec ischio-jambiers et mollets."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 42,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 49,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 61,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 50,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 40,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 6
+            }
+          ]
+        },
+        {
+          "day_index": 2,
+          "locales": {
+            "en": {
+              "name": "Push",
+              "description": "Machine chest and shoulder pressing, chest isolation and triceps."
+            },
+            "pt": {
+              "name": "Empurra",
+              "description": "Empurra de peito e ombro na máquina, isolamento de peito e tríceps."
+            },
+            "es": {
+              "name": "Empuje",
+              "description": "Empuje de pecho y hombro en máquina, aislamiento de pecho y tríceps."
+            },
+            "fr": {
+              "name": "Poussée",
+              "description": "Poussée poitrine et épaules à la machine, isolation des pectoraux et triceps."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 5,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 24,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 33,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 3,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 21,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 32,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 6
+            },
+            {
+              "exercise_id": 4,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 7
+            },
+            {
+              "exercise_id": 22,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 8
+            },
+            {
+              "exercise_id": 34,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 9
+            }
+          ]
+        },
+        {
+          "day_index": 3,
+          "locales": {
+            "en": {
+              "name": "Pull",
+              "description": "Back width, supported rowing, cable pullovers, biceps and abs."
+            },
+            "pt": {
+              "name": "Puxa",
+              "description": "Largura de costas, remada apoiada, pullover no cabo, bíceps e abdominais."
+            },
+            "es": {
+              "name": "Tirón",
+              "description": "Amplitud de espalda, remo apoyado, pullover en polea, bíceps y abdominales."
+            },
+            "fr": {
+              "name": "Tirage",
+              "description": "Largeur du dos, tirage soutenu, pull-over à la poulie, biceps et abdos."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 11,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 29,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 16,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 31,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 14,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 30,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 6
+            },
+            {
+              "exercise_id": 64,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 7
+            },
+            {
+              "exercise_id": 65,
+              "target_sets": 2,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 8
+            }
+          ]
+        },
+        {
+          "day_index": 4,
+          "locales": {
+            "en": {
+              "name": "Lower Body",
+              "description": "Second leg session emphasizing leg press, hamstrings and calves."
+            },
+            "pt": {
+              "name": "Inferior",
+              "description": "Segunda sessão de pernas com ênfase em leg press, posteriores e gémeos."
+            },
+            "es": {
+              "name": "Inferior",
+              "description": "Segunda sesión de piernas con énfasis en prensa, isquiotibiales y gemelos."
+            },
+            "fr": {
+              "name": "Bas",
+              "description": "Deuxième séance jambes axée sur la presse, les ischio-jambiers et les mollets."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 42,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 49,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 41,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 61,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 50,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 40,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 6
+            }
+          ]
+        },
+        {
+          "day_index": 5,
+          "locales": {
+            "en": {
+              "name": "Upper Body",
+              "description": "Upper-body volume with chest, rear delts, back, shoulders and arms."
+            },
+            "pt": {
+              "name": "Superior",
+              "description": "Volume de membros superiores com peito, deltoides posteriores, costas, ombros e braços."
+            },
+            "es": {
+              "name": "Superior",
+              "description": "Volumen de tren superior con pecho, deltoides posteriores, espalda, hombros y brazos."
+            },
+            "fr": {
+              "name": "Haut",
+              "description": "Volume du haut du corps : pectoraux, deltoïdes postérieurs, dos, épaules et bras."
+            }
+          },
+          "exercises": [
+            {
+              "exercise_id": 5,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 1
+            },
+            {
+              "exercise_id": 24,
+              "target_sets": 3,
+              "target_reps_min": 10,
+              "target_reps_max": 15,
+              "default_rir": 1,
+              "exercise_order": 2
+            },
+            {
+              "exercise_id": 16,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 3
+            },
+            {
+              "exercise_id": 33,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 4
+            },
+            {
+              "exercise_id": 31,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 5
+            },
+            {
+              "exercise_id": 3,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 6
+            },
+            {
+              "exercise_id": 21,
+              "target_sets": 4,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 7
+            },
+            {
+              "exercise_id": 11,
+              "target_sets": 3,
+              "target_reps_min": 6,
+              "target_reps_max": 10,
+              "default_rir": 1,
+              "exercise_order": 8
+            },
+            {
+              "exercise_id": 32,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 9
+            },
+            {
+              "exercise_id": 30,
+              "target_sets": 3,
+              "target_reps_min": 8,
+              "target_reps_max": 12,
+              "default_rir": 1,
+              "exercise_order": 10
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

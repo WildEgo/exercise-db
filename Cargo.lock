@@ -750,7 +750,7 @@ dependencies = [
 [[package]]
 name = "db-common"
 version = "0.1.0"
-source = "git+https://github.com/WildEgo/db-common.git?branch=main#8621ae74769c52712dfb106325d08564926e7c84"
+source = "git+https://github.com/WildEgo/db-common.git?branch=main#eb69afe7e17c40d9c70db5db25abd0546be30696"
 dependencies = [
  "axum",
  "sea-orm",
@@ -759,6 +759,7 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "utoipa",
 ]
 
 [[package]]
@@ -904,6 +905,7 @@ dependencies = [
  "anyhow",
  "axum",
  "db-common",
+ "log",
  "reqwest",
  "scalar_api_reference",
  "sea-orm",

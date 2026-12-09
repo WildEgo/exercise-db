@@ -1,17 +1,22 @@
 pub mod exercise;
 pub mod program;
 
-use serde::{Deserialize, Deserializer, Serialize};
+use std::collections::BTreeMap;
+
+use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-/// Deserializer for tri-state `Option<Option<T>>` fields: absent means "keep",
-/// `null` means "clear", and a value means "set".
-pub fn double_option<'de, D, T>(deserializer: D) -> Result<Option<Option<T>>, D::Error>
-where
-    D: Deserializer<'de>,
-    T: Deserialize<'de>,
-{
-    Option::<T>::deserialize(deserializer).map(Some)
+pub use db_common::i18n::{KeyedTranslation, LocalizedText};
+
+/// Field name -> locale key -> text, used when a response embeds every stored
+/// translation.
+pub type Translations = BTreeMap<String, BTreeMap<String, String>>;
+
+/// `?translations=all` on list endpoints embeds every stored translation.
+#[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
+#[serde(rename_all = "lowercase")]
+pub enum TranslationMode {
+    All,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]

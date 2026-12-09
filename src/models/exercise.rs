@@ -1,9 +1,9 @@
-use std::collections::HashMap;
-
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 
-use super::PaginationMeta;
+use std::collections::BTreeMap;
+
+use super::{LocalizedText, PaginationMeta, TranslationMode};
 
 /// Whether the movement trains several joints or a single one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, ToSchema)]
@@ -77,6 +77,9 @@ pub struct ExerciseSummary {
     pub can_unilateral: bool,
     pub joint_tier: i64,
     pub aliases: Vec<String>,
+    /// Every stored name by locale, present only with `?translations=all`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub translations: Option<BTreeMap<String, String>>,
 }
 
 /// Lightweight link to another exercise, used for alternatives.
@@ -130,6 +133,8 @@ pub struct ExerciseQueryParams {
     pub limit: Option<i64>,
     pub sort: Option<ExerciseSortField>,
     pub order: Option<SortOrder>,
+    /// Set to `all` to embed every stored name in each item.
+    pub translations: Option<TranslationMode>,
 }
 
 #[derive(Debug, Clone, Copy, Deserialize, ToSchema)]
@@ -155,10 +160,9 @@ pub enum SortOrder {
 pub struct ExerciseCreateRequest {
     /// Primary muscle, one of [`MUSCLE_VALUES`].
     pub muscle: String,
-    /// Name stored as the `en` locale.
-    pub name: String,
-    /// Additional localized names, e.g. `{"pt": "Elevação Lateral no Cabo"}`.
-    pub locales: Option<HashMap<String, String>>,
+    /// Localized name. A plain string is stored in the request language; use
+    /// `{"i18n_key": "pt", "translation": "…"}` to target another locale.
+    pub name: LocalizedText,
     /// Synonyms and gym slang; the full list is searchable.
     pub aliases: Option<Vec<String>>,
     /// One of [`EQUIPMENT_VALUES`].
@@ -169,7 +173,7 @@ pub struct ExerciseCreateRequest {
     pub can_unilateral: Option<bool>,
     /// Joint-safety tier from 1 to 3; defaults to 2.
     pub joint_tier: Option<i64>,
-    /// Coaching cue shown while the set is performed.
+    /// Coaching cue shown while the set is performed, at most 500 characters.
     pub form_cue: Option<String>,
     /// Secondary muscles, as values of [`MUSCLE_VALUES`].
     pub secondary_muscles: Option<Vec<String>>,
@@ -182,15 +186,15 @@ pub struct ExerciseCreateRequest {
 #[derive(Debug, Clone, Deserialize, ToSchema)]
 pub struct ExerciseUpdateRequest {
     pub muscle: Option<String>,
-    /// Updates the `en` locale name.
-    pub name: Option<String>,
-    pub locales: Option<HashMap<String, String>>,
+    /// Updates the name in the request language, or in `i18n_key` when the
+    /// object form is used.
+    pub name: Option<LocalizedText>,
     pub aliases: Option<Vec<String>>,
     pub equipment: Option<String>,
     pub mechanic: Option<Mechanic>,
     pub can_unilateral: Option<bool>,
     pub joint_tier: Option<i64>,
-    /// An empty string clears the cue.
+    /// An empty string clears the cue. At most 500 characters.
     pub form_cue: Option<String>,
     pub data_quality: Option<String>,
     pub secondary_muscles: Option<Vec<String>>,

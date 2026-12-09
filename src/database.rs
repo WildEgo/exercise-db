@@ -1,7 +1,10 @@
 use anyhow::Result;
 use db_common::database::{analyze_if_needed, sqlite_options};
-use sea_orm::{ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr, Statement};
-use tracing::{info, warn};
+use sea_orm::{
+    ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr,
+    Statement, TransactionTrait,
+};
+use tracing::info;
 
 pub async fn connect() -> Result<DatabaseConnection, DbErr> {
     let database_url = std::env::var("DATABASE_URL")
@@ -10,7 +13,21 @@ pub async fn connect() -> Result<DatabaseConnection, DbErr> {
 }
 
 pub async fn connect_with_url(database_url: &str) -> Result<DatabaseConnection, DbErr> {
-    let db = Database::connect(sqlite_options(database_url)).await?;
+    connect_with_options(sqlite_options(database_url)).await
+}
+
+/// Test-only connection that enables SQLx statement logging, so integration
+/// tests can count the queries a request executes.
+#[doc(hidden)]
+pub async fn connect_with_url_logging(database_url: &str) -> Result<DatabaseConnection, DbErr> {
+    let mut options = sqlite_options(database_url);
+    options.sqlx_logging(true);
+    options.sqlx_logging_level(log::LevelFilter::Info);
+    connect_with_options(options).await
+}
+
+async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnection, DbErr> {
+    let db = Database::connect(options).await?;
 
     init_schema_and_seed(&db)
         .await
@@ -21,53 +38,7 @@ pub async fn connect_with_url(database_url: &str) -> Result<DatabaseConnection, 
     Ok(db)
 }
 
-/// The first release identified exercises and muscle groups by slug. That
-/// schema cannot be migrated in place (and the catalogue is reproducible from
-/// `data/seed.json`), so a legacy database is dropped and rebuilt.
-async fn drop_legacy_schema(db: &DatabaseConnection) -> Result<()> {
-    let has_categories = db
-        .query_one_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'categories'".to_owned(),
-        ))
-        .await?
-        .is_some();
-
-    if !has_categories {
-        return Ok(());
-    }
-
-    warn!("legacy slug-based exercise schema found, rebuilding it");
-
-    for table in [
-        "exercise_locales_fts",
-        "exercise_aliases_fts",
-        "exercise_alternatives",
-        "exercise_secondary_muscles",
-        "exercise_aliases",
-        "exercise_locales",
-        "exercises",
-        "category_locales",
-        "categories",
-        "program_exercises",
-        "program_day_locales",
-        "program_days",
-        "program_locales",
-        "programs",
-    ] {
-        db.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            format!("DROP TABLE IF EXISTS {table}"),
-        ))
-        .await?;
-    }
-
-    Ok(())
-}
-
 async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
-    drop_legacy_schema(db).await?;
-
     let schema_ddl = r#"
         -- The curated movement catalogue. `muscle`, `equipment` and `mechanic` are
         -- validated enums, not free text, so filters stay exact. `joint_tier`
@@ -159,6 +130,7 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         CREATE INDEX IF NOT EXISTS idx_exercise_locales ON exercise_locales(locale, exercise_id);
         CREATE INDEX IF NOT EXISTS idx_program_days ON program_days(program_id, day_index);
         CREATE INDEX IF NOT EXISTS idx_program_exercises ON program_exercises(day_id);
+        CREATE INDEX IF NOT EXISTS idx_program_exercises_exercise ON program_exercises(exercise_id);
     "#;
 
     for stmt in schema_ddl.split(';') {
@@ -207,13 +179,17 @@ async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
         .is_some();
 
     if !has_rows {
-        seed_data(db).await?;
+        // One transaction keeps a failed seed from leaving a half-built
+        // catalogue that would never be seeded again.
+        let tx = db.begin().await?;
+        seed_data(&tx).await?;
+        tx.commit().await?;
     }
 
     Ok(())
 }
 
-async fn seed_data(db: &DatabaseConnection) -> Result<()> {
+async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     info!("Seeding exercise database from seed.json...");
     let seed_content = include_str!("../data/seed.json");
     let v: serde_json::Value = serde_json::from_str(seed_content)?;

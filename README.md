@@ -44,7 +44,10 @@ their freshness, coverage or accuracy.
 | `DELETE` | `/exercises/{id}` | Delete an exercise (requires `exercise-admin`) |
 | `GET` | `/equipment` | Equipment vocabulary in use, with counts |
 | `GET` | `/programs` | Default programs, with days and prescribed exercises inline |
+| `POST` | `/programs` | Create a program with its days and prescriptions (requires `exercise-admin`) |
 | `GET` | `/programs/{id}` | One default program |
+| `PATCH` | `/programs/{id}` | Update a program (requires `exercise-admin`) |
+| `DELETE` | `/programs/{id}` | Delete a program (requires `exercise-admin`) |
 | `GET` | `/docs` | Interactive Scalar API Reference |
 | `GET` | `/openapi.json` | Generated OpenAPI 3.1 specification |
 
@@ -111,6 +114,12 @@ templates the iOS app ships (`WorkoutTemplateProvider`) — the same splits, day
 titles, exercise picks and prescriptions — so a copied program runs exactly like
 the template it came from. The app copies them into its `custom_plan` tables on
 first sync so a workout can start without building a plan by hand.
+
+Programs are curated like exercises: `POST /programs` creates one, `PATCH
+/programs/{id}` updates it and `DELETE /programs/{id}` removes it, all behind
+`exercise-admin`. Day and exercise order are the array order in the request — the
+API stores them as `day_index` and `exercise_order`. A `PATCH` that sends `days`
+replaces the whole schedule; omitting `days` leaves it untouched.
 
 | Id | Program | Days |
 |---|---|---|
@@ -196,7 +205,6 @@ curl -X POST http://localhost:8084/exercises \
   -d '{
     "muscle": "chest",
     "name": "Landmine Chest Press",
-    "locales": {"pt": "Supino Landmine"},
     "aliases": ["Landmine Press"],
     "equipment": "barbell",
     "mechanic": "compound",
@@ -209,8 +217,49 @@ curl -X POST http://localhost:8084/exercises \
 ```
 
 `PATCH /exercises/{id}` is a partial update: omitted fields keep their value,
-an empty `form_cue` clears the cue, `locales` entries are upserted, and
-`aliases`, `secondary_muscles` and `alternatives` replace their set.
+an empty `form_cue` clears the cue, and `aliases`, `secondary_muscles` and
+`alternatives` replace their set.
+
+Every translatable field (`name`, a program's `name` and `description`, a day's
+`title` and `description`) accepts a plain string, a keyed translation, or a
+list of keyed translations:
+
+```json
+"name": "Landmine Chest Press"
+"name": { "i18n_key": "pt", "translation": "Supino Landmine" }
+"name": [
+  { "i18n_key": "pt", "translation": "Supino Landmine" },
+  { "i18n_key": "es", "translation": "Press Landmine" }
+]
+```
+
+A plain string is written only in the request's own language
+(`Accept-Language`); keyed values target `i18n_key` and are how scripts fill
+the other locales without changing their request language. A list writes every
+listed locale in one request. Unknown or repeated keys and an empty list are
+rejected with `400`.
+
+Add `?translations=all` to `GET /exercises` or `GET /programs` to embed every
+stored translation in the listed items, so a sync script can translate only what
+is missing instead of overwriting finished work:
+
+```json
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Landmine Chest Press",
+      "translations": {
+        "name": { "en": "Landmine Chest Press", "pt": "Supino Landmine" }
+      }
+    }
+  ]
+}
+```
+
+`GET /programs?translations=all` adds `translations` with `name` and
+`description` to each program, and `translations` with `title` and
+`description` to each day. A locale that is absent has not been translated yet.
 
 `DELETE /exercises/{id}` answers `204` and removes the names, aliases, secondary
 muscle links and alternative links with the row.

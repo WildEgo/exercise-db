@@ -1,145 +1,19 @@
 use std::sync::Arc;
 
-use db_common::{
-    auth::AuthConfig,
-    cache::CacheConfig,
-    extract::ApiQuery,
-    locale::{Locale, locale_middleware},
-};
 use exercise_db::{
     database,
-    middlewares::cache::cache_headers,
     models::{
-        exercise::{EquipmentResponse, ExerciseDetail, ExerciseQueryParams, PaginatedExercises},
+        exercise::{EquipmentResponse, ExerciseDetail, PaginatedExercises},
         program::ProgramResponse,
     },
-    services::{exercises, programs},
 };
 use reqwest::StatusCode;
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
-use serde::{Deserialize, Serialize};
+use sea_orm::DatabaseConnection;
 use serde_json::Value;
-
-struct AppState {
-    db: DatabaseConnection,
-}
-
-#[derive(Serialize, Deserialize)]
-struct HealthResponse {
-    status: String,
-    database: String,
-}
-
-async fn health_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-) -> axum::response::Response {
-    use axum::response::IntoResponse;
-    let statement = Statement::from_string(DatabaseBackend::Sqlite, "SELECT 1".to_owned());
-    match state.db.query_one_raw(statement).await {
-        Ok(_) => (
-            StatusCode::OK,
-            axum::Json(HealthResponse {
-                status: "ok".into(),
-                database: "ok".into(),
-            }),
-        )
-            .into_response(),
-        Err(_) => (
-            StatusCode::SERVICE_UNAVAILABLE,
-            axum::Json(HealthResponse {
-                status: "degraded".into(),
-                database: "down".into(),
-            }),
-        )
-            .into_response(),
-    }
-}
-
-async fn exercises_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    ApiQuery(params): ApiQuery<ExerciseQueryParams>,
-) -> Result<axum::Json<PaginatedExercises>, (StatusCode, String)> {
-    exercises::list(&state.db, locale.as_str(), params)
-        .await
-        .map(axum::Json)
-        .map_err(|e| {
-            use exercise_db::services::MutationError;
-            match e {
-                MutationError::Invalid(message) => (StatusCode::BAD_REQUEST, message),
-                other => (StatusCode::INTERNAL_SERVER_ERROR, other.to_string()),
-            }
-        })
-}
-
-async fn export_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-) -> Result<axum::Json<Vec<ExerciseDetail>>, (StatusCode, String)> {
-    exercises::export_all(&state.db, locale.as_str())
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn exercise_get_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-) -> Result<axum::Json<ExerciseDetail>, (StatusCode, String)> {
-    exercises::get_by_id(&state.db, locale.as_str(), id)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map(axum::Json)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, "Not found".into()))
-}
-
-async fn equipment_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-) -> Result<axum::Json<Vec<EquipmentResponse>>, (StatusCode, String)> {
-    exercises::list_equipment(&state.db)
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn programs_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-) -> Result<axum::Json<Vec<ProgramResponse>>, (StatusCode, String)> {
-    programs::list(&state.db, locale.as_str())
-        .await
-        .map(axum::Json)
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))
-}
-
-async fn program_get_handler(
-    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
-    locale: Locale,
-    axum::extract::Path(id): axum::extract::Path<i64>,
-) -> Result<axum::Json<ProgramResponse>, (StatusCode, String)> {
-    programs::get(&state.db, locale.as_str(), id)
-        .await
-        .map_err(|e| (StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
-        .map(axum::Json)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, "Not found".into()))
-}
 
 async fn spawn_test_server() -> (String, DatabaseConnection) {
     let db = database::connect_with_url("sqlite::memory:").await.unwrap();
-    let state = Arc::new(AppState { db: db.clone() });
-
-    let app = axum::Router::new()
-        .route("/health", axum::routing::get(health_handler))
-        .route("/exercises", axum::routing::get(exercises_handler))
-        .route("/exercises/export", axum::routing::get(export_handler))
-        .route("/exercises/{id}", axum::routing::get(exercise_get_handler))
-        .route("/equipment", axum::routing::get(equipment_handler))
-        .route("/programs", axum::routing::get(programs_handler))
-        .route("/programs/{id}", axum::routing::get(program_get_handler))
-        .layer(axum::middleware::from_fn(cache_headers(CacheConfig::all())))
-        .layer(axum::middleware::from_fn(locale_middleware))
-        .with_state(state);
+    let app = exercise_db::app::router(Arc::new(exercise_db::app::AppState::new(db.clone())));
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
@@ -152,28 +26,18 @@ async fn spawn_test_server() -> (String, DatabaseConnection) {
 
 #[tokio::test]
 async fn test_forward_auth_guards_mutations() {
-    async fn ok() -> &'static str {
-        "ok"
-    }
-
-    let app = axum::Router::new()
-        .route("/mutate", axum::routing::post(ok))
-        .route("/read", axum::routing::get(ok))
-        .layer(axum::middleware::from_fn(
-            exercise_db::middlewares::auth::require_admin(AuthConfig::new("exercise-admin")),
-        ))
-        .layer(axum::middleware::from_fn(locale_middleware));
-
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
-    let base_url = format!("http://{}", listener.local_addr().unwrap());
-    tokio::spawn(async move {
-        axum::serve(listener, app).await.unwrap();
+    let (base_url, _db) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+    let payload = serde_json::json!({
+        "muscle": "chest",
+        "name": "Auth Probe",
+        "equipment": "bodyweight"
     });
 
-    let client = reqwest::Client::new();
-
+    // The production router rejects an unauthenticated write.
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/exercises"))
+        .json(&payload)
         .send()
         .await
         .unwrap();
@@ -185,8 +49,9 @@ async fn test_forward_auth_guards_mutations() {
     assert!(!body.contains("exercise-admin"));
 
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/exercises"))
         .header("Accept-Language", "pt")
+        .json(&payload)
         .send()
         .await
         .unwrap();
@@ -194,22 +59,31 @@ async fn test_forward_auth_guards_mutations() {
     assert!(res.text().await.unwrap().contains("Não tem acesso"));
 
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/exercises"))
         .header("Remote-Groups", "admins, pharma-admin")
+        .json(&payload)
         .send()
         .await
         .unwrap();
     assert_eq!(res.status(), StatusCode::FORBIDDEN);
 
     let res = client
-        .post(format!("{base_url}/mutate"))
+        .post(format!("{base_url}/exercises"))
         .header("Remote-Groups", "admins, exercise-admin")
+        .json(&payload)
         .send()
         .await
         .unwrap();
-    assert_eq!(res.status(), StatusCode::OK);
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let created: ExerciseDetail = res.json().await.unwrap();
+    assert_eq!(created.name, "Auth Probe");
 
-    let res = client.get(format!("{base_url}/read")).send().await.unwrap();
+    // Reads stay public.
+    let res = client
+        .get(format!("{base_url}/exercises"))
+        .send()
+        .await
+        .unwrap();
     assert_eq!(res.status(), StatusCode::OK);
 }
 
@@ -539,4 +413,114 @@ async fn test_cache_headers_and_vary() {
         .await
         .unwrap();
     assert_eq!(res_cached.status(), StatusCode::NOT_MODIFIED);
+}
+
+#[tokio::test]
+async fn test_program_crud_over_http() {
+    let (base_url, _db) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    let body = serde_json::json!({
+        "name": "Upper / Lower 2×",
+        "description": "A two-day test program.",
+        "days": [{
+            "title": "Upper",
+            "description": "Push and pull.",
+            "exercises": [
+                {
+                    "exercise_id": 3,
+                    "target_sets": 4,
+                    "target_reps_min": 6,
+                    "target_reps_max": 10,
+                    "default_rir": 1
+                }
+            ]
+        }]
+    });
+
+    let res = client
+        .post(format!("{base_url}/programs"))
+        .header("Remote-Groups", "exercise-admin")
+        .json(&body)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::CREATED);
+    let created: ProgramResponse = res.json().await.unwrap();
+    assert_eq!(created.name, "Upper / Lower 2×");
+    assert_eq!(created.days.len(), 1);
+    assert_eq!(created.days[0].title, "Upper");
+    assert_eq!(created.days[0].exercises[0].exercise_order, 1);
+
+    // A partial update keeps the schedule.
+    let res = client
+        .patch(format!("{base_url}/programs/{}", created.id))
+        .header("Remote-Groups", "exercise-admin")
+        .json(&serde_json::json!({ "name": "Renamed" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::OK);
+    let updated: ProgramResponse = res.json().await.unwrap();
+    assert_eq!(updated.name, "Renamed");
+    assert_eq!(updated.description, "A two-day test program.");
+    assert_eq!(updated.days.len(), 1);
+
+    // Invalid payloads and unknown exercises are client errors.
+    let res = client
+        .post(format!("{base_url}/programs"))
+        .header("Remote-Groups", "exercise-admin")
+        .json(&serde_json::json!({ "name": "Empty", "days": [] }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+
+    let res = client
+        .post(format!("{base_url}/programs"))
+        .header("Remote-Groups", "exercise-admin")
+        .json(&serde_json::json!({
+            "name": "Ghost exercise",
+            "days": [{
+                "title": "Day",
+                "exercises": [{ "exercise_id": 9999 }]
+            }]
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::BAD_REQUEST);
+
+    // Updating or deleting a missing program is a 404.
+    let res = client
+        .patch(format!("{base_url}/programs/9999"))
+        .header("Remote-Groups", "exercise-admin")
+        .json(&serde_json::json!({ "name": "Ghost" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+
+    let res = client
+        .delete(format!("{base_url}/programs/{}", created.id))
+        .header("Remote-Groups", "exercise-admin")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::NO_CONTENT);
+
+    let res = client
+        .get(format!("{base_url}/programs/{}", created.id))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
+
+    let res = client
+        .delete(format!("{base_url}/programs/{}", created.id))
+        .header("Remote-Groups", "exercise-admin")
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(res.status(), StatusCode::NOT_FOUND);
 }

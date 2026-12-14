@@ -773,7 +773,6 @@ pub async fn create(
     insert_aliases(&tx, id, &aliases).await?;
     replace_secondary(&tx, id, &secondary).await?;
     insert_alternatives(&tx, id, &alternative_ids).await?;
-    rebuild_fts(&tx).await?;
 
     tx.commit().await?;
 
@@ -898,7 +897,6 @@ pub async fn update(
         insert_alternatives(&tx, id, alternative_ids).await?;
     }
 
-    rebuild_fts(&tx).await?;
     tx.commit().await?;
 
     get_by_id(db, locale, id)
@@ -936,7 +934,6 @@ pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationErro
         return Err(MutationError::NotFound(format!("Exercise {id} not found")));
     }
 
-    rebuild_fts(&tx).await?;
     tx.commit().await?;
 
     Ok(())
@@ -1118,19 +1115,6 @@ async fn insert_alternatives<C: ConnectionTrait>(
             DatabaseBackend::Sqlite,
             sql,
             values,
-        ))
-        .await?;
-    }
-    Ok(())
-}
-
-/// External-content FTS5 tables must be rebuilt after their content table is
-/// rewritten, otherwise search keeps returning stale tokens.
-async fn rebuild_fts<C: ConnectionTrait>(conn: &C) -> Result<(), DbErr> {
-    for table in ["exercise_locales_fts", "exercise_aliases_fts"] {
-        conn.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            format!("INSERT INTO {table}({table}) VALUES('rebuild')"),
         ))
         .await?;
     }

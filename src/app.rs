@@ -1,7 +1,7 @@
-use std::{sync::Arc, time::Duration};
+use std::sync::Arc;
 
 use crate::{
-    database, logging,
+    database,
     models::{
         KeyedTranslation, LocalizedText, PaginationMeta, TranslationMode,
         exercise::{
@@ -21,7 +21,7 @@ use axum::{
     Json, Router,
     extract::{Path, State},
     http::StatusCode,
-    response::{IntoResponse, Redirect, Response},
+    response::{Redirect, Response},
     routing::get,
 };
 use db_common::{
@@ -29,17 +29,13 @@ use db_common::{
     cache::{self, CacheConfig},
     error::ApiError,
     extract::{ApiJson, ApiQuery},
+    http::{HealthResponse, database_health, with_request_trace},
     locale::{Locale, locale_middleware},
 };
 use scalar_api_reference::axum::router as scalar_router;
-use sea_orm::{ConnectionTrait, DatabaseBackend, DatabaseConnection, Statement};
-use serde::Serialize;
+use sea_orm::DatabaseConnection;
 use serde_json::json;
-use tower_http::{
-    compression::CompressionLayer,
-    trace::{DefaultMakeSpan, DefaultOnFailure, TraceLayer},
-};
-use tracing::{Level, Span, debug, error, info, warn};
+use tower_http::compression::CompressionLayer;
 use utoipa::OpenApi;
 
 /// Shared application state.
@@ -53,19 +49,11 @@ impl AppState {
     }
 }
 
-const SLOW_REQUEST: Duration = Duration::from_millis(100);
-
 /// Only users in this forward-auth group may mutate the catalogue.
 const AUTH: AuthConfig = AuthConfig::new("exercise-admin");
 
 /// All successful reads are cacheable except health, schema and docs.
 const CACHE: CacheConfig = CacheConfig::all().skip(&["/health", "/openapi.json", "/docs"]);
-
-#[derive(Debug, Serialize, utoipa::ToSchema)]
-struct HealthResponse {
-    status: &'static str,
-    database: &'static str,
-}
 
 /// Liveness probe that also proves the database answers a query.
 #[utoipa::path(
@@ -80,30 +68,7 @@ struct HealthResponse {
     ),
 )]
 async fn health(State(state): State<Arc<AppState>>) -> Response {
-    let statement = Statement::from_string(DatabaseBackend::Sqlite, "SELECT 1".to_owned());
-
-    match state.db.query_one_raw(statement).await {
-        Ok(_) => (
-            StatusCode::OK,
-            Json(HealthResponse {
-                status: "ok",
-                database: "ok",
-            }),
-        )
-            .into_response(),
-        Err(err) => {
-            error!(error = %err, "health check failed");
-
-            (
-                StatusCode::SERVICE_UNAVAILABLE,
-                Json(HealthResponse {
-                    status: "degraded",
-                    database: "down",
-                }),
-            )
-                .into_response()
-        }
-    }
+    database_health(&state.db).await
 }
 
 /// Search and filter the exercise catalogue.
@@ -487,7 +452,7 @@ async fn docs_redirect() -> Redirect {
 
 /// Builds the production router, including auth, cache, locale and the docs UI.
 pub fn router(state: Arc<AppState>) -> Router {
-    Router::new()
+    let router = Router::new()
         .route("/", get(docs_redirect))
         .route("/health", get(health))
         .route("/openapi.json", get(openapi))
@@ -506,22 +471,9 @@ pub fn router(state: Arc<AppState>) -> Router {
             get(get_program)
                 .patch(update_program)
                 .delete(delete_program),
-        )
-        .layer(
-            TraceLayer::new_for_http()
-                .make_span_with(DefaultMakeSpan::new().include_headers(false))
-                .on_response(|response: &Response, latency: Duration, _span: &Span| {
-                    let status = response.status();
-                    let latency_ms = latency.as_millis();
+        );
 
-                    if latency >= SLOW_REQUEST {
-                        warn!(%status, latency_ms, "slow request");
-                    } else {
-                        debug!(%status, latency_ms, "request finished");
-                    }
-                })
-                .on_failure(DefaultOnFailure::new().level(Level::WARN)),
-        )
+    with_request_trace(router)
         .layer(axum::middleware::from_fn(cache::cache_headers(CACHE)))
         .layer(axum::middleware::from_fn(auth::require_admin(AUTH)))
         .layer(CompressionLayer::new())
@@ -557,16 +509,13 @@ pub async fn run() -> Result<()> {
         return Ok(());
     }
 
-    logging::init();
+    db_common::logging::init("exercise_db");
 
     let db = database::connect().await?;
+    db_common::database::spawn_analyze_if_needed(db.clone());
     let app = router(Arc::new(AppState::new(db)));
 
-    let port = std::env::var("PORT").unwrap_or_else(|_| "8084".to_string());
-    let addr = format!("0.0.0.0:{port}");
-    let listener = tokio::net::TcpListener::bind(&addr).await?;
-    info!(address = %format!("http://{addr}"), "listening");
-    axum::serve(listener, app).await?;
+    db_common::server::serve(app, 8084).await?;
 
     Ok(())
 }

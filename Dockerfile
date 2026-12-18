@@ -58,15 +58,12 @@ FROM debian:bookworm-slim AS runtime
 ARG TARGETARCH
 
 # ca-certificates: TLS roots for any future upstream.
-# sqlite3: CLI inspections and administration.
 # curl: container healthcheck.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates curl sqlite3 \
+        ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
-    && useradd --system --uid 10001 --create-home --home-dir /app app \
-    && mkdir -p /data \
-    && chown app:app /data
+    && useradd --system --uid 10001 --create-home --home-dir /app app
 
 COPY --from=builder /build/exercise-db /usr/local/bin/exercise-db
 
@@ -74,10 +71,8 @@ COPY --chmod=755 docker/ /usr/local/bin/
 
 ENV RUST_LOG=warn,exercise_db=info,tower_http=info
 ENV PORT=8084
-ENV DATABASE_URL=sqlite:///data/exercise.db?mode=rwc
 
-# The API opens SQLite relative to the working directory or via DATABASE_URL
-WORKDIR /data
+WORKDIR /app
 USER app
 
 EXPOSE 8084

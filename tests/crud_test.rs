@@ -68,7 +68,7 @@ fn empty_query() -> ExerciseQueryParams {
 
 #[tokio::test]
 async fn exercise_crud() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let created = exercises::create(&db, "en", new_exercise()).await.unwrap();
     assert_eq!(created.name, "Landmine Chest Press");
@@ -204,7 +204,7 @@ async fn exercise_crud() {
 
 #[tokio::test]
 async fn mutations_validate_payloads() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let unknown_muscle = ExerciseCreateRequest {
         muscle: "neck".to_string(),
@@ -342,7 +342,7 @@ fn new_program() -> ProgramCreateRequest {
 
 #[tokio::test]
 async fn program_crud() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let created = programs::create(&db, "en", new_program()).await.unwrap();
     assert_eq!(created.name, "Push / Pull");
@@ -492,7 +492,7 @@ async fn program_crud() {
 
 #[tokio::test]
 async fn program_mutations_validate_payloads() {
-    let db = database::connect_with_url("sqlite::memory:").await.unwrap();
+    let db = database::connect_test_db(false).await.unwrap();
 
     let no_days = ProgramCreateRequest {
         days: vec![],

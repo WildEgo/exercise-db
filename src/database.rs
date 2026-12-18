@@ -1,5 +1,5 @@
 use anyhow::Result;
-use db_common::database::sqlite_options;
+use db_common::database::postgres_options;
 use sea_orm::{
     ConnectOptions, ConnectionTrait, Database, DatabaseBackend, DatabaseConnection, DbErr,
     Statement, TransactionTrait, Value,
@@ -8,21 +8,60 @@ use tracing::info;
 
 pub async fn connect() -> Result<DatabaseConnection, DbErr> {
     let database_url = std::env::var("DATABASE_URL")
-        .unwrap_or_else(|_| "sqlite://exercise.db?mode=rwc".to_string());
+        .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/exercise".to_string());
     connect_with_url(&database_url).await
 }
 
 pub async fn connect_with_url(database_url: &str) -> Result<DatabaseConnection, DbErr> {
-    connect_with_options(sqlite_options(database_url)).await
+    connect_with_options(postgres_options(database_url)).await
 }
 
 /// Test-only connection that enables SQLx statement logging, so integration
 /// tests can count the queries a request executes.
 #[doc(hidden)]
 pub async fn connect_with_url_logging(database_url: &str) -> Result<DatabaseConnection, DbErr> {
-    let mut options = sqlite_options(database_url);
+    let mut options = postgres_options(database_url);
     options.sqlx_logging(true);
     options.sqlx_logging_level(log::LevelFilter::Info);
+    connect_with_options(options).await
+}
+
+/// Test-only connection that provisions an isolated PostgreSQL schema per test
+/// against `TEST_DATABASE_URL` (or `postgres://postgres:postgres@localhost:5432/exercise`).
+#[doc(hidden)]
+pub async fn connect_test_db(logging: bool) -> Result<DatabaseConnection, DbErr> {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(1);
+
+    let base_url = std::env::var("TEST_DATABASE_URL")
+        .unwrap_or_else(|_| "postgres://postgres:postgres@localhost:5432/exercise".to_string());
+    let schema = format!(
+        "test_{}_{}",
+        std::process::id(),
+        COUNTER.fetch_add(1, Ordering::Relaxed)
+    );
+
+    let admin = Database::connect(postgres_options(&base_url)).await?;
+    admin
+        .execute_raw(Statement::from_string(
+            DatabaseBackend::Postgres,
+            format!("DROP SCHEMA IF EXISTS {schema} CASCADE"),
+        ))
+        .await?;
+    admin
+        .execute_raw(Statement::from_string(
+            DatabaseBackend::Postgres,
+            format!("CREATE SCHEMA {schema}"),
+        ))
+        .await?;
+    admin.close().await?;
+
+    let mut options = postgres_options(&base_url);
+    options.set_schema_search_path(format!("{schema}, public"));
+    if logging {
+        options.sqlx_logging(true);
+        options.sqlx_logging_level(log::LevelFilter::Info);
+    }
     connect_with_options(options).await
 }
 
@@ -38,79 +77,84 @@ async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnect
 
 /// Schema migrations, applied in order and recorded in `schema_migrations`.
 /// Each entry is a list of complete statements: they are never split on `;`,
-/// so a comment or a trigger body containing one cannot break them.
+/// so a comment or a function body containing one cannot break them.
 const MIGRATIONS: &[&[&str]] = &[&[
+    r#"CREATE EXTENSION IF NOT EXISTS unaccent"#,
+    r#"CREATE OR REPLACE FUNCTION immutable_unaccent(text)
+        RETURNS text AS $$
+            SELECT public.unaccent('public.unaccent', $1);
+        $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT"#,
     r#"-- The curated movement catalogue. `muscle`, `equipment` and `mechanic` are
         -- validated enums, not free text, so filters stay exact. `joint_tier`
         -- ranks how forgiving the movement is for joints (1 = machine/cable,
         -- 3 = free weight). `can_unilateral` marks movements that also work one
         -- side at a time.
         CREATE TABLE IF NOT EXISTS exercises (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id BIGSERIAL PRIMARY KEY,
             muscle TEXT NOT NULL,
             equipment TEXT NOT NULL,
             mechanic TEXT NOT NULL DEFAULT 'compound',
-            can_unilateral INTEGER NOT NULL DEFAULT 0,
-            joint_tier INTEGER NOT NULL DEFAULT 2,
+            can_unilateral BIGINT NOT NULL DEFAULT 0,
+            joint_tier BIGINT NOT NULL DEFAULT 2,
             form_cue TEXT NOT NULL DEFAULT '',
             data_quality TEXT NOT NULL DEFAULT 'curated'
         )"#,
     r#"CREATE TABLE IF NOT EXISTS exercise_locales (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            id BIGSERIAL PRIMARY KEY,
+            exercise_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             UNIQUE(exercise_id, locale)
         )"#,
     r#"CREATE TABLE IF NOT EXISTS exercise_aliases (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            id BIGSERIAL PRIMARY KEY,
+            exercise_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
             alias TEXT NOT NULL
         )"#,
     r#"CREATE TABLE IF NOT EXISTS exercise_secondary_muscles (
-            exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            exercise_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
             muscle TEXT NOT NULL,
             PRIMARY KEY (exercise_id, muscle)
         )"#,
     r#"CREATE TABLE IF NOT EXISTS exercise_alternatives (
-            exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
-            alternative_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            exercise_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            alternative_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
             PRIMARY KEY (exercise_id, alternative_id)
         )"#,
     r#"-- Ready-made programs a client can copy into its own plan tables.
         CREATE TABLE IF NOT EXISTS programs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT
+            id BIGSERIAL PRIMARY KEY
         )"#,
     r#"CREATE TABLE IF NOT EXISTS program_locales (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            program_id INTEGER NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+            id BIGSERIAL PRIMARY KEY,
+            program_id BIGINT NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             description TEXT NOT NULL DEFAULT '',
             UNIQUE(program_id, locale)
         )"#,
     r#"CREATE TABLE IF NOT EXISTS program_days (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            program_id INTEGER NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
-            day_index INTEGER NOT NULL,
+            id BIGSERIAL PRIMARY KEY,
+            program_id BIGINT NOT NULL REFERENCES programs(id) ON DELETE CASCADE,
+            day_index BIGINT NOT NULL,
             UNIQUE(program_id, day_index)
         )"#,
     r#"CREATE TABLE IF NOT EXISTS program_day_locales (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            day_id INTEGER NOT NULL REFERENCES program_days(id) ON DELETE CASCADE,
+            id BIGSERIAL PRIMARY KEY,
+            day_id BIGINT NOT NULL REFERENCES program_days(id) ON DELETE CASCADE,
             locale TEXT NOT NULL,
             name TEXT NOT NULL,
             description TEXT NOT NULL DEFAULT '',
             UNIQUE(day_id, locale)
         )"#,
     r#"CREATE TABLE IF NOT EXISTS program_exercises (
-            day_id INTEGER NOT NULL REFERENCES program_days(id) ON DELETE CASCADE,
-            exercise_id INTEGER NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
-            target_sets INTEGER NOT NULL DEFAULT 3,
-            target_reps_min INTEGER NOT NULL DEFAULT 6,
-            target_reps_max INTEGER NOT NULL DEFAULT 12,
-            default_rir INTEGER NOT NULL DEFAULT 1,
-            exercise_order INTEGER NOT NULL DEFAULT 1,
+            day_id BIGINT NOT NULL REFERENCES program_days(id) ON DELETE CASCADE,
+            exercise_id BIGINT NOT NULL REFERENCES exercises(id) ON DELETE CASCADE,
+            target_sets BIGINT NOT NULL DEFAULT 3,
+            target_reps_min BIGINT NOT NULL DEFAULT 6,
+            target_reps_max BIGINT NOT NULL DEFAULT 12,
+            default_rir BIGINT NOT NULL DEFAULT 1,
+            exercise_order BIGINT NOT NULL DEFAULT 1,
             PRIMARY KEY (day_id, exercise_id)
         )"#,
     r#"CREATE INDEX IF NOT EXISTS idx_exercises_muscle ON exercises(muscle)"#,
@@ -121,14 +165,18 @@ const MIGRATIONS: &[&[&str]] = &[&[
     r#"CREATE INDEX IF NOT EXISTS idx_program_days ON program_days(program_id, day_index)"#,
     r#"CREATE INDEX IF NOT EXISTS idx_program_exercises ON program_exercises(day_id)"#,
     r#"CREATE INDEX IF NOT EXISTS idx_program_exercises_exercise ON program_exercises(exercise_id)"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_exercise_locales_fts
+        ON exercise_locales USING GIN (to_tsvector('simple', immutable_unaccent(name)))"#,
+    r#"CREATE INDEX IF NOT EXISTS idx_exercise_aliases_fts
+        ON exercise_aliases USING GIN (to_tsvector('simple', immutable_unaccent(alias)))"#,
 ]];
 
 async fn migrate(db: &DatabaseConnection) -> Result<()> {
     db.execute_raw(Statement::from_string(
-        DatabaseBackend::Sqlite,
+        DatabaseBackend::Postgres,
         "CREATE TABLE IF NOT EXISTS schema_migrations (
-            version INTEGER PRIMARY KEY,
-            applied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            version BIGINT PRIMARY KEY,
+            applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )"
         .to_owned(),
     ))
@@ -136,7 +184,7 @@ async fn migrate(db: &DatabaseConnection) -> Result<()> {
 
     let applied: i64 = db
         .query_one_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             "SELECT COALESCE(MAX(version), 0) AS version FROM schema_migrations".to_owned(),
         ))
         .await?
@@ -153,14 +201,14 @@ async fn migrate(db: &DatabaseConnection) -> Result<()> {
         let tx = db.begin().await?;
         for statement in *statements {
             tx.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 (*statement).to_owned(),
             ))
             .await?;
         }
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "INSERT INTO schema_migrations (version) VALUES (?1)",
+            DatabaseBackend::Postgres,
+            "INSERT INTO schema_migrations (version) VALUES ($1)",
             [version.into()],
         ))
         .await?;
@@ -175,142 +223,40 @@ async fn migrate(db: &DatabaseConnection) -> Result<()> {
 async fn init_schema_and_seed(db: &DatabaseConnection) -> Result<()> {
     migrate(db).await?;
 
-    // External-content FTS5 indexes over the searchable text.
-    let fts_ddl = r#"
-        CREATE VIRTUAL TABLE IF NOT EXISTS exercise_locales_fts USING fts5(
-            name,
-            content='exercise_locales',
-            content_rowid='id',
-            tokenize='unicode61 remove_diacritics 2'
-        );
-
-        CREATE VIRTUAL TABLE IF NOT EXISTS exercise_aliases_fts USING fts5(
-            alias,
-            content='exercise_aliases',
-            content_rowid='id',
-            tokenize='unicode61 remove_diacritics 2'
-        );
-    "#;
-
-    // `CREATE VIRTUAL TABLE IF NOT EXISTS` cannot change a tokenizer already
-    // recorded in the schema, so a database created before accent folding keeps
-    // the old one. Drop those indexes once (their content tables are untouched)
-    // so they are recreated and rebuilt below.
-    let fts_tables = ["exercise_locales_fts", "exercise_aliases_fts"];
-    let mut stale_fts = Vec::new();
-    for table in fts_tables {
-        if !fts_tokenizer_is_current(db, table).await? {
-            stale_fts.push(table);
-        }
-    }
-    for table in &stale_fts {
-        info!(
-            table,
-            "recreating FTS index with accent-insensitive tokenizer"
-        );
-        db.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            format!("DROP TABLE {table}"),
-        ))
-        .await?;
-    }
-
-    for stmt in fts_ddl.split(';') {
-        let trimmed = stmt.trim();
-        if !trimmed.is_empty() {
-            db.execute_raw(Statement::from_string(
-                DatabaseBackend::Sqlite,
-                trimmed.to_owned(),
-            ))
-            .await?;
-        }
-    }
-
-    for table in &stale_fts {
-        db.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            format!("INSERT INTO {table}({table}) VALUES('rebuild')"),
-        ))
-        .await?;
-    }
-
-    // Keep the FTS indexes in sync with their content tables. Each statement
-    // runs whole because a trigger body contains semicolons.
-    let fts_triggers: &[&str] = &[
-        "CREATE TRIGGER IF NOT EXISTS exercise_locales_fts_ai AFTER INSERT ON exercise_locales BEGIN
-            INSERT INTO exercise_locales_fts(rowid, name) VALUES (new.id, new.name);
-        END",
-        "CREATE TRIGGER IF NOT EXISTS exercise_locales_fts_ad AFTER DELETE ON exercise_locales BEGIN
-            INSERT INTO exercise_locales_fts(exercise_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
-        END",
-        "CREATE TRIGGER IF NOT EXISTS exercise_locales_fts_au AFTER UPDATE ON exercise_locales BEGIN
-            INSERT INTO exercise_locales_fts(exercise_locales_fts, rowid, name) VALUES ('delete', old.id, old.name);
-            INSERT INTO exercise_locales_fts(rowid, name) VALUES (new.id, new.name);
-        END",
-        "CREATE TRIGGER IF NOT EXISTS exercise_aliases_fts_ai AFTER INSERT ON exercise_aliases BEGIN
-            INSERT INTO exercise_aliases_fts(rowid, alias) VALUES (new.id, new.alias);
-        END",
-        "CREATE TRIGGER IF NOT EXISTS exercise_aliases_fts_ad AFTER DELETE ON exercise_aliases BEGIN
-            INSERT INTO exercise_aliases_fts(exercise_aliases_fts, rowid, alias) VALUES ('delete', old.id, old.alias);
-        END",
-        "CREATE TRIGGER IF NOT EXISTS exercise_aliases_fts_au AFTER UPDATE ON exercise_aliases BEGIN
-            INSERT INTO exercise_aliases_fts(exercise_aliases_fts, rowid, alias) VALUES ('delete', old.id, old.alias);
-            INSERT INTO exercise_aliases_fts(rowid, alias) VALUES (new.id, new.alias);
-        END",
-    ];
-
-    for trigger in fts_triggers {
-        db.execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            (*trigger).to_owned(),
-        ))
-        .await?;
-    }
-
     let has_rows = db
         .query_one_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             "SELECT 1 FROM exercises LIMIT 1".to_owned(),
         ))
         .await?
         .is_some();
 
     if !has_rows {
-        // One transaction keeps a failed seed from leaving a half-built
-        // catalogue that would never be seeded again.
         let tx = db.begin().await?;
         seed_data(&tx).await?;
+        sync_sequences(&tx).await?;
         tx.commit().await?;
     }
 
     Ok(())
 }
 
-async fn fts_tokenizer_is_current(db: &DatabaseConnection, table: &str) -> Result<bool> {
-    let row = db
-        .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?1",
-            [table.into()],
+async fn sync_sequences<C: ConnectionTrait>(db: &C) -> Result<()> {
+    for table in ["exercises", "programs", "program_days"] {
+        db.execute_raw(Statement::from_string(
+            DatabaseBackend::Postgres,
+            format!(
+                "SELECT setval(pg_get_serial_sequence('{table}', 'id'), COALESCE((SELECT MAX(id) FROM {table}), 1))"
+            ),
         ))
         .await?;
-
-    Ok(match row {
-        None => true,
-        Some(row) => row
-            .try_get::<String>("", "sql")
-            .map(|sql| sql.contains("remove_diacritics"))
-            .unwrap_or(true),
-    })
+    }
+    Ok(())
 }
 
 async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     info!("Seeding exercise database from seed.json...");
     let v: serde_json::Value = serde_json::from_str(include_str!("../data/seed.json"))?;
-
-    // Bulk rows are collected and written as batched multi-row inserts; only
-    // the program days stay one statement each because their ids are needed
-    // immediately for the rows that reference them.
 
     let mut exercises: Vec<Vec<Value>> = Vec::new();
     let mut locales: Vec<Vec<Value>> = Vec::new();
@@ -363,8 +309,6 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     )
     .await?;
 
-    // Alternatives reference exercises by id, so they are linked after every
-    // exercise row exists.
     let mut alternatives: Vec<Vec<Value>> = Vec::new();
     for ex in v["exercises"].as_array().into_iter().flatten() {
         let Some(id) = ex["id"].as_i64() else {
@@ -384,7 +328,6 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     )
     .await?;
 
-    // Programs and their localized names first, so days have a parent row.
     let mut programs: Vec<Vec<Value>> = Vec::new();
     let mut program_locales: Vec<Vec<Value>> = Vec::new();
     for program in v["programs"].as_array().into_iter().flatten() {
@@ -416,13 +359,14 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
         for day in program["days"].as_array().into_iter().flatten() {
             let day_index = day["day_index"].as_i64().unwrap_or_default();
             let inserted = db
-                .execute_raw(Statement::from_sql_and_values(
-                    DatabaseBackend::Sqlite,
-                    "INSERT INTO program_days (program_id, day_index) VALUES (?1, ?2)",
+                .query_one_raw(Statement::from_sql_and_values(
+                    DatabaseBackend::Postgres,
+                    "INSERT INTO program_days (program_id, day_index) VALUES ($1, $2) RETURNING id",
                     [program_id.into(), day_index.into()],
                 ))
-                .await?;
-            let day_id = inserted.last_insert_id() as i64;
+                .await?
+                .ok_or_else(|| anyhow::anyhow!("INSERT program_days did not return id"))?;
+            let day_id: i64 = inserted.try_get("", "id")?;
 
             for (locale, values) in day["locales"].as_object().into_iter().flatten() {
                 day_locales.push(vec![
@@ -460,17 +404,14 @@ async fn seed_data<C: ConnectionTrait>(db: &C) -> Result<()> {
     )
     .await?;
 
-    // The FTS indexes are maintained by triggers as rows are inserted above.
-
     info!("Exercise database successfully seeded!");
     Ok(())
 }
 
-/// Keeps a batched insert under SQLite's bind-variable limit.
-const MAX_SEED_PARAMS: usize = 900;
+const MAX_SEED_PARAMS: usize = 5000;
 
 async fn insert_rows<C: ConnectionTrait>(db: &C, target: &str, rows: &[Vec<Value>]) -> Result<()> {
-    insert_rows_with(db, "INSERT", target, rows).await
+    insert_rows_with(db, "", target, rows).await
 }
 
 async fn insert_rows_ignore<C: ConnectionTrait>(
@@ -478,14 +419,12 @@ async fn insert_rows_ignore<C: ConnectionTrait>(
     target: &str,
     rows: &[Vec<Value>],
 ) -> Result<()> {
-    insert_rows_with(db, "INSERT OR IGNORE", target, rows).await
+    insert_rows_with(db, " ON CONFLICT DO NOTHING", target, rows).await
 }
 
-/// Writes `rows` into `target` (a table plus its column list) as multi-row
-/// inserts, chunked so one statement never binds too many parameters.
 async fn insert_rows_with<C: ConnectionTrait>(
     db: &C,
-    verb: &str,
+    suffix: &str,
     target: &str,
     rows: &[Vec<Value>],
 ) -> Result<()> {
@@ -501,16 +440,16 @@ async fn insert_rows_with<C: ConnectionTrait>(
         for row in chunk {
             let start = values.len() + 1;
             let placeholders = (start..start + row.len())
-                .map(|index| format!("?{index}"))
+                .map(|index| format!("${index}"))
                 .collect::<Vec<_>>()
                 .join(", ");
             tuples.push(format!("({placeholders})"));
             values.extend(row.iter().cloned());
         }
 
-        let sql = format!("{verb} INTO {target} VALUES {}", tuples.join(", "));
+        let sql = format!("INSERT INTO {target} VALUES {}{suffix}", tuples.join(", "));
         db.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))

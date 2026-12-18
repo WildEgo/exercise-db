@@ -1,13 +1,8 @@
 #!/bin/sh
-# Entrypoint for the exercise-db container.
+# Entrypoint for exercise-db container.
 #
-# The application creates its schema and seeds the curated catalogue from the
-# embedded seed.json on first launch, when the database has no rows.
+# The application automatically runs schema migrations and seeds data from the
+# embedded seed catalog on first launch if the database is empty.
 set -eu
-
-DB_PATH="${DB_PATH:-/data/exercise.db}"
-
-# Ensure data directory exists
-mkdir -p "$(dirname "$DB_PATH")"
 
 exec "$@"

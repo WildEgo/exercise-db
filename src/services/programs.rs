@@ -27,7 +27,7 @@ const PROGRAM_NAME_SQL: &str = "COALESCE(
         SELECT pl.name
         FROM program_locales pl
         WHERE pl.program_id = p.id
-        ORDER BY CASE WHEN pl.locale = ?1 THEN 0 ELSE 1 END, pl.id ASC
+        ORDER BY CASE WHEN pl.locale = $1 THEN 0 ELSE 1 END, pl.id ASC
         LIMIT 1
     ),
     ''
@@ -37,7 +37,7 @@ const PROGRAM_DESCRIPTION_SQL: &str = "COALESCE(
         SELECT pl.description
         FROM program_locales pl
         WHERE pl.program_id = p.id
-        ORDER BY CASE WHEN pl.locale = ?1 THEN 0 ELSE 1 END, pl.id ASC
+        ORDER BY CASE WHEN pl.locale = $1 THEN 0 ELSE 1 END, pl.id ASC
         LIMIT 1
     ),
     ''
@@ -47,7 +47,7 @@ const DAY_TITLE_SQL: &str = "COALESCE(
         SELECT dl.name
         FROM program_day_locales dl
         WHERE dl.day_id = d.id
-        ORDER BY CASE WHEN dl.locale = ?1 THEN 0 ELSE 1 END, dl.id ASC
+        ORDER BY CASE WHEN dl.locale = $1 THEN 0 ELSE 1 END, dl.id ASC
         LIMIT 1
     ),
     ''
@@ -57,7 +57,7 @@ const DAY_DESCRIPTION_SQL: &str = "COALESCE(
         SELECT dl.description
         FROM program_day_locales dl
         WHERE dl.day_id = d.id
-        ORDER BY CASE WHEN dl.locale = ?1 THEN 0 ELSE 1 END, dl.id ASC
+        ORDER BY CASE WHEN dl.locale = $1 THEN 0 ELSE 1 END, dl.id ASC
         LIMIT 1
     ),
     ''
@@ -106,7 +106,7 @@ pub async fn list(
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into()],
         ))
@@ -138,7 +138,7 @@ async fn attach_translations(
     }
 
     let placeholders = (1..=ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let values = ids.iter().map(|id| Value::from(*id)).collect::<Vec<_>>();
@@ -150,7 +150,7 @@ async fn attach_translations(
     let mut program_texts: BTreeMap<i64, Translations> = BTreeMap::new();
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             program_sql,
             values.clone(),
         ))
@@ -180,7 +180,7 @@ async fn attach_translations(
     let mut day_texts: BTreeMap<(i64, i64), Translations> = BTreeMap::new();
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             day_sql,
             values,
         ))
@@ -220,13 +220,13 @@ pub async fn get(
     let sql = format!(
         "SELECT p.id, {PROGRAM_NAME_SQL} AS name, {PROGRAM_DESCRIPTION_SQL} AS description
          FROM programs p
-         WHERE p.id = ?2
+         WHERE p.id = $2
          LIMIT 1"
     );
 
     let row = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into(), id.into()],
         ))
@@ -255,7 +255,7 @@ async fn load_many(
         .map(|program| program.id)
         .collect::<Vec<_>>();
     let placeholders = (2..=program_ids.len() + 1)
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let mut values = Vec::with_capacity(program_ids.len() + 1);
@@ -276,7 +276,7 @@ async fn load_many(
 
     let day_rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             days_sql,
             values,
         ))
@@ -291,7 +291,7 @@ async fn load_many(
     let mut exercises_by_day: HashMap<i64, Vec<ProgramExercise>> = HashMap::new();
     if !day_ids.is_empty() {
         let placeholders = (2..=day_ids.len() + 1)
-            .map(|index| format!("?{index}"))
+            .map(|index| format!("${index}"))
             .collect::<Vec<_>>()
             .join(", ");
         let mut values = Vec::with_capacity(day_ids.len() + 1);
@@ -313,7 +313,7 @@ async fn load_many(
             FROM program_exercises pe
             JOIN exercises e ON e.id = pe.exercise_id
             LEFT JOIN (
-                SELECT exercise_id, name FROM exercise_locales WHERE locale = ?1
+                SELECT exercise_id, name FROM exercise_locales WHERE locale = $1
             ) loc ON loc.exercise_id = e.id
             LEFT JOIN (
                 SELECT exercise_id, name FROM exercise_locales WHERE locale = 'en'
@@ -324,7 +324,7 @@ async fn load_many(
 
         for row in db
             .query_all_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 sql,
                 values,
             ))
@@ -553,12 +553,13 @@ pub async fn create(
     let tx = db.begin().await?;
 
     let inserted = tx
-        .execute_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
-            "INSERT INTO programs DEFAULT VALUES".to_owned(),
+        .query_one_raw(Statement::from_string(
+            DatabaseBackend::Postgres,
+            "INSERT INTO programs DEFAULT VALUES RETURNING id".to_owned(),
         ))
-        .await?;
-    let id = inserted.last_insert_id() as i64;
+        .await?
+        .ok_or_else(|| DbErr::Custom("INSERT programs did not return id".into()))?;
+    let id: i64 = inserted.try_get("", "id")?;
 
     upsert_program_names(&tx, id, &names).await?;
     upsert_program_descriptions(&tx, id, &descriptions).await?;
@@ -579,8 +580,8 @@ pub async fn update(
 ) -> Result<ProgramResponse, MutationError> {
     let exists = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT id FROM programs WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT id FROM programs WHERE id = $1",
             [id.into()],
         ))
         .await?
@@ -608,8 +609,8 @@ pub async fn update(
     upsert_program_descriptions(&tx, id, &descriptions).await?;
     if let Some(days) = &days {
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM program_days WHERE program_id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM program_days WHERE program_id = $1",
             [id.into()],
         ))
         .await?;
@@ -626,8 +627,8 @@ pub async fn update(
 pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationError> {
     let deleted = db
         .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM programs WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM programs WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -653,7 +654,7 @@ async fn insert_days<C: ConnectionTrait>(
     }
     if !exercise_ids.is_empty() {
         let placeholders = (1..=exercise_ids.len())
-            .map(|index| format!("?{index}"))
+            .map(|index| format!("${index}"))
             .collect::<Vec<_>>()
             .join(", ");
         let values = exercise_ids
@@ -663,7 +664,7 @@ async fn insert_days<C: ConnectionTrait>(
         let sql = format!("SELECT id FROM exercises WHERE id IN ({placeholders})");
         let found: HashSet<i64> = conn
             .query_all_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
+                DatabaseBackend::Postgres,
                 sql,
                 values,
             ))
@@ -687,13 +688,14 @@ async fn insert_days<C: ConnectionTrait>(
         let day_index = index as i64 + 1;
 
         let inserted = conn
-            .execute_raw(Statement::from_sql_and_values(
-                DatabaseBackend::Sqlite,
-                "INSERT INTO program_days (program_id, day_index) VALUES (?1, ?2)",
+            .query_one_raw(Statement::from_sql_and_values(
+                DatabaseBackend::Postgres,
+                "INSERT INTO program_days (program_id, day_index) VALUES ($1, $2) RETURNING id",
                 [program_id.into(), day_index.into()],
             ))
-            .await?;
-        let day_id = inserted.last_insert_id() as i64;
+            .await?
+            .ok_or_else(|| DbErr::Custom("INSERT program_days did not return id".into()))?;
+        let day_id: i64 = inserted.try_get("", "id")?;
 
         for title in &day.titles {
             day_names.push((day_id, title.locale.clone(), title.text.clone()));
@@ -735,7 +737,7 @@ async fn upsert_program_names<C: ConnectionTrait>(
 
         for name in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{}, ?{}, '')", start + 1, start + 2));
+            tuples.push(format!("(${start}, ${}, ${}, '')", start + 1, start + 2));
             values.push(program_id.into());
             values.push(name.locale.as_str().into());
             values.push(name.text.as_str().into());
@@ -748,7 +750,7 @@ async fn upsert_program_names<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -768,7 +770,7 @@ async fn upsert_program_descriptions<C: ConnectionTrait>(
 
         for description in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{}, '', ?{})", start + 1, start + 2));
+            tuples.push(format!("(${start}, ${}, '', ${})", start + 1, start + 2));
             values.push(program_id.into());
             values.push(description.locale.as_str().into());
             values.push(description.text.as_str().into());
@@ -781,7 +783,7 @@ async fn upsert_program_descriptions<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -800,7 +802,7 @@ async fn upsert_day_names<C: ConnectionTrait>(
 
         for (day_id, locale, name) in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{}, ?{}, '')", start + 1, start + 2));
+            tuples.push(format!("(${start}, ${}, ${}, '')", start + 1, start + 2));
             values.push((*day_id).into());
             values.push(locale.as_str().into());
             values.push(name.as_str().into());
@@ -813,7 +815,7 @@ async fn upsert_day_names<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -832,7 +834,7 @@ async fn upsert_day_descriptions<C: ConnectionTrait>(
 
         for (day_id, locale, description) in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{}, '', ?{})", start + 1, start + 2));
+            tuples.push(format!("(${start}, ${}, '', ${})", start + 1, start + 2));
             values.push((*day_id).into());
             values.push(locale.as_str().into());
             values.push(description.as_str().into());
@@ -845,7 +847,7 @@ async fn upsert_day_descriptions<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -865,7 +867,7 @@ async fn insert_program_exercises<C: ConnectionTrait>(
         for row in chunk {
             let start = values.len() + 1;
             tuples.push(format!(
-                "(?{start}, ?{}, ?{}, ?{}, ?{}, ?{}, ?{})",
+                "(${start}, ${}, ${}, ${}, ${}, ${}, ${})",
                 start + 1,
                 start + 2,
                 start + 3,
@@ -890,7 +892,7 @@ async fn insert_program_exercises<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))

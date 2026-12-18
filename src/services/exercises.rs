@@ -24,7 +24,7 @@ const NAME_SQL: &str = "COALESCE(
         SELECT el.name
         FROM exercise_locales el
         WHERE el.exercise_id = e.id
-        ORDER BY CASE WHEN el.locale = ?1 THEN 0 ELSE 1 END, el.id ASC
+        ORDER BY CASE WHEN el.locale = $1 THEN 0 ELSE 1 END, el.id ASC
         LIMIT 1
     ),
     ''
@@ -159,13 +159,11 @@ pub async fn list(
             let expr = quote(&expr);
             format!(
                 "JOIN (
-                    SELECT exercise_id FROM exercise_locales el
-                    JOIN exercise_locales_fts fts ON fts.rowid = el.id
-                    WHERE exercise_locales_fts MATCH {expr}
+                    SELECT el.exercise_id FROM exercise_locales el
+                    WHERE to_tsvector('simple', immutable_unaccent(el.name)) @@ to_tsquery('simple', immutable_unaccent({expr}))
                     UNION
-                    SELECT exercise_id FROM exercise_aliases ea
-                    JOIN exercise_aliases_fts fts ON fts.rowid = ea.id
-                    WHERE exercise_aliases_fts MATCH {expr}
+                    SELECT ea.exercise_id FROM exercise_aliases ea
+                    WHERE to_tsvector('simple', immutable_unaccent(ea.alias)) @@ to_tsquery('simple', immutable_unaccent({expr}))
                 ) matched ON matched.exercise_id = e.id"
             )
         }
@@ -180,7 +178,7 @@ pub async fn list(
     );
 
     let count_row = db
-        .query_one_raw(Statement::from_string(DatabaseBackend::Sqlite, count_sql))
+        .query_one_raw(Statement::from_string(DatabaseBackend::Postgres, count_sql))
         .await?
         .ok_or_else(|| DbErr::Custom("count query returned no row".into()))?;
     let total: i64 = count_row.try_get("", "total")?;
@@ -198,12 +196,12 @@ pub async fn list(
         {match_join}
         WHERE 1=1 {filters}
         ORDER BY {order_sql}
-        LIMIT ?2 OFFSET ?3"
+        LIMIT $2 OFFSET $3"
     );
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             select_sql,
             [locale.into(), limit.into(), offset.into()],
         ))
@@ -270,7 +268,7 @@ pub async fn get_by_id(
 
     let row = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into()],
         ))
@@ -286,7 +284,7 @@ pub async fn get_by_id(
     let secondary_sql = r#"
         SELECT muscle
         FROM exercise_secondary_muscles
-        WHERE exercise_id = ?1
+        WHERE exercise_id = $1
         ORDER BY CASE muscle
             WHEN 'chest' THEN 0
             WHEN 'back' THEN 1
@@ -303,7 +301,7 @@ pub async fn get_by_id(
     "#;
     let secondary_rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             secondary_sql,
             [detail.id.into()],
         ))
@@ -320,17 +318,17 @@ pub async fn get_by_id(
         JOIN exercises alt ON alt.id = a.alternative_id
         LEFT JOIN (
             SELECT exercise_id, name FROM exercise_locales
-            WHERE locale = ?1
+            WHERE locale = $1
         ) alt_loc ON alt_loc.exercise_id = alt.id
         LEFT JOIN (
             SELECT exercise_id, name FROM exercise_locales
             WHERE locale = 'en'
         ) alt_en ON alt_en.exercise_id = alt.id
-        WHERE a.exercise_id = ?2
+        WHERE a.exercise_id = $2
         ORDER BY alt.id ASC";
     let alternative_rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             alternatives_sql,
             [locale.into(), detail.id.into()],
         ))
@@ -386,7 +384,7 @@ pub async fn export_all(
 
     let rows = db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             [locale.into()],
         ))
@@ -431,7 +429,7 @@ pub async fn list_equipment(
 ) -> Result<Vec<crate::models::exercise::EquipmentResponse>, DbErr> {
     let rows = db
         .query_all_raw(Statement::from_string(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             "SELECT equipment AS name, COUNT(*) AS exercise_count
              FROM exercises GROUP BY equipment ORDER BY equipment ASC"
                 .to_owned(),
@@ -458,7 +456,7 @@ async fn name_translations(
     }
 
     let placeholders = (1..=ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let sql = format!(
@@ -470,7 +468,7 @@ async fn name_translations(
     let mut translations: BTreeMap<i64, BTreeMap<String, String>> = BTreeMap::new();
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -497,7 +495,7 @@ async fn secondary_for(
     }
 
     let placeholders = (1..=ids.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let values = ids.iter().map(|id| Value::from(*id)).collect::<Vec<_>>();
@@ -522,7 +520,7 @@ async fn secondary_for(
 
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -550,7 +548,7 @@ async fn alternatives_for(
     }
 
     let placeholders = (2..=ids.len() + 1)
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let mut values = Vec::with_capacity(ids.len() + 1);
@@ -566,7 +564,7 @@ async fn alternatives_for(
         JOIN exercises alt ON alt.id = a.alternative_id
         LEFT JOIN (
             SELECT exercise_id, name FROM exercise_locales
-            WHERE locale = ?1
+            WHERE locale = $1
         ) alt_loc ON alt_loc.exercise_id = alt.id
         LEFT JOIN (
             SELECT exercise_id, name FROM exercise_locales
@@ -578,7 +576,7 @@ async fn alternatives_for(
 
     for row in db
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -613,7 +611,7 @@ async fn aliases_for(
     );
 
     for row in db
-        .query_all_raw(Statement::from_string(DatabaseBackend::Sqlite, sql))
+        .query_all_raw(Statement::from_string(DatabaseBackend::Postgres, sql))
         .await?
     {
         let alias = AliasRow::from_query_result(&row, "")?;
@@ -751,11 +749,12 @@ pub async fn create(
     let alternative_ids = resolve_alternative_ids(&tx, &alternatives, None).await?;
 
     let inserted = tx
-        .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+        .query_one_raw(Statement::from_sql_and_values(
+            DatabaseBackend::Postgres,
             "INSERT INTO exercises
                 (muscle, equipment, mechanic, can_unilateral, joint_tier, form_cue, data_quality)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)",
+             VALUES ($1, $2, $3, $4, $5, $6, $7)
+             RETURNING id",
             [
                 muscle.into(),
                 equipment.into(),
@@ -766,8 +765,9 @@ pub async fn create(
                 data_quality.into(),
             ],
         ))
-        .await?;
-    let id = inserted.last_insert_id() as i64;
+        .await?
+        .ok_or_else(|| DbErr::Custom("INSERT exercises did not return id".into()))?;
+    let id: i64 = inserted.try_get("", "id")?;
 
     upsert_locales(&tx, id, &names).await?;
     insert_aliases(&tx, id, &aliases).await?;
@@ -789,8 +789,8 @@ pub async fn update(
 ) -> Result<ExerciseDetail, MutationError> {
     let current_muscle: Option<String> = db
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT muscle FROM exercises WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "SELECT muscle FROM exercises WHERE id = $1",
             [id.into()],
         ))
         .await?
@@ -851,16 +851,16 @@ pub async fn update(
     };
 
     tx.execute_raw(Statement::from_sql_and_values(
-        DatabaseBackend::Sqlite,
+        DatabaseBackend::Postgres,
         "UPDATE exercises SET
-            muscle = COALESCE(?1, muscle),
-            equipment = COALESCE(?2, equipment),
-            mechanic = COALESCE(?3, mechanic),
-            can_unilateral = COALESCE(?4, can_unilateral),
-            joint_tier = COALESCE(?5, joint_tier),
-            form_cue = COALESCE(?6, form_cue),
-            data_quality = COALESCE(?7, data_quality)
-         WHERE id = ?8",
+            muscle = COALESCE($1, muscle),
+            equipment = COALESCE($2, equipment),
+            mechanic = COALESCE($3, mechanic),
+            can_unilateral = COALESCE($4, can_unilateral),
+            joint_tier = COALESCE($5, joint_tier),
+            form_cue = COALESCE($6, form_cue),
+            data_quality = COALESCE($7, data_quality)
+         WHERE id = $8",
         [
             muscle.into(),
             equipment.into(),
@@ -877,8 +877,8 @@ pub async fn update(
     upsert_locales(&tx, id, &names).await?;
     if let Some(aliases) = &aliases {
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM exercise_aliases WHERE exercise_id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM exercise_aliases WHERE exercise_id = $1",
             [id.into()],
         ))
         .await?;
@@ -889,8 +889,8 @@ pub async fn update(
     }
     if let Some(alternative_ids) = &alternative_ids {
         tx.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM exercise_alternatives WHERE exercise_id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM exercise_alternatives WHERE exercise_id = $1",
             [id.into()],
         ))
         .await?;
@@ -911,8 +911,8 @@ pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationErro
     // shorten a program (possibly leaving a day with no exercises).
     let prescribed = tx
         .query_one_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "SELECT 1 FROM program_exercises WHERE exercise_id = ?1 LIMIT 1",
+            DatabaseBackend::Postgres,
+            "SELECT 1 FROM program_exercises WHERE exercise_id = $1 LIMIT 1",
             [id.into()],
         ))
         .await?
@@ -925,8 +925,8 @@ pub async fn delete(db: &DatabaseConnection, id: i64) -> Result<(), MutationErro
 
     let deleted = tx
         .execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
-            "DELETE FROM exercises WHERE id = ?1",
+            DatabaseBackend::Postgres,
+            "DELETE FROM exercises WHERE id = $1",
             [id.into()],
         ))
         .await?;
@@ -958,7 +958,7 @@ async fn resolve_alternative_ids<C: ConnectionTrait>(
     }
 
     let placeholders = (1..=wanted.len())
-        .map(|index| format!("?{index}"))
+        .map(|index| format!("${index}"))
         .collect::<Vec<_>>()
         .join(", ");
     let values = wanted.iter().map(|id| Value::from(*id)).collect::<Vec<_>>();
@@ -966,7 +966,7 @@ async fn resolve_alternative_ids<C: ConnectionTrait>(
 
     let found: HashSet<i64> = conn
         .query_all_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -995,7 +995,7 @@ async fn upsert_locales<C: ConnectionTrait>(
 
         for (locale, name) in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{}, ?{})", start + 1, start + 2));
+            tuples.push(format!("(${start}, ${}, ${})", start + 1, start + 2));
             values.push(exercise_id.into());
             values.push(locale.as_str().into());
             values.push(name.as_str().into());
@@ -1008,7 +1008,7 @@ async fn upsert_locales<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -1028,7 +1028,7 @@ async fn insert_aliases<C: ConnectionTrait>(
 
         for alias in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{})", start + 1));
+            tuples.push(format!("(${start}, ${})", start + 1));
             values.push(exercise_id.into());
             values.push(alias.as_str().into());
         }
@@ -1038,7 +1038,7 @@ async fn insert_aliases<C: ConnectionTrait>(
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -1053,8 +1053,8 @@ async fn replace_secondary<C: ConnectionTrait>(
     secondary: &[String],
 ) -> Result<(), DbErr> {
     conn.execute_raw(Statement::from_sql_and_values(
-        DatabaseBackend::Sqlite,
-        "DELETE FROM exercise_secondary_muscles WHERE exercise_id = ?1",
+        DatabaseBackend::Postgres,
+        "DELETE FROM exercise_secondary_muscles WHERE exercise_id = $1",
         [exercise_id.into()],
     ))
     .await?;
@@ -1065,18 +1065,19 @@ async fn replace_secondary<C: ConnectionTrait>(
 
         for muscle in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{})", start + 1));
+            tuples.push(format!("(${start}, ${})", start + 1));
             values.push(exercise_id.into());
             values.push(muscle.as_str().into());
         }
 
         let sql = format!(
-            "INSERT OR IGNORE INTO exercise_secondary_muscles (exercise_id, muscle)
-             VALUES {}",
+            "INSERT INTO exercise_secondary_muscles (exercise_id, muscle)
+             VALUES {}
+             ON CONFLICT DO NOTHING",
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))
@@ -1101,18 +1102,19 @@ async fn insert_alternatives<C: ConnectionTrait>(
 
         for alternative_id in chunk {
             let start = values.len() + 1;
-            tuples.push(format!("(?{start}, ?{})", start + 1));
+            tuples.push(format!("(${start}, ${})", start + 1));
             values.push(exercise_id.into());
             values.push((**alternative_id).into());
         }
 
         let sql = format!(
-            "INSERT OR IGNORE INTO exercise_alternatives (exercise_id, alternative_id)
-             VALUES {}",
+            "INSERT INTO exercise_alternatives (exercise_id, alternative_id)
+             VALUES {}
+             ON CONFLICT DO NOTHING",
             tuples.join(", ")
         );
         conn.execute_raw(Statement::from_sql_and_values(
-            DatabaseBackend::Sqlite,
+            DatabaseBackend::Postgres,
             sql,
             values,
         ))

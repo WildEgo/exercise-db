@@ -79,10 +79,10 @@ async fn connect_with_options(options: ConnectOptions) -> Result<DatabaseConnect
 /// Each entry is a list of complete statements: they are never split on `;`,
 /// so a comment or a function body containing one cannot break them.
 const MIGRATIONS: &[&[&str]] = &[&[
-    r#"CREATE EXTENSION IF NOT EXISTS unaccent"#,
+    r#"CREATE EXTENSION IF NOT EXISTS unaccent SCHEMA public"#,
     r#"CREATE OR REPLACE FUNCTION immutable_unaccent(text)
         RETURNS text AS $$
-            SELECT public.unaccent('public.unaccent', $1);
+            SELECT public.unaccent('public.unaccent'::regdictionary, $1);
         $$ LANGUAGE sql IMMUTABLE PARALLEL SAFE STRICT"#,
     r#"-- The curated movement catalogue. `muscle`, `equipment` and `mechanic` are
         -- validated enums, not free text, so filters stay exact. `joint_tier`
